@@ -7,9 +7,43 @@
 
 import SwiftUI
 
+private enum ProfileCategory: String, CaseIterable, Identifiable {
+    case complete  = "Complete"
+    case draft  = "Draft"
+    
+    var id: String { self.rawValue }
+}
+
 struct ProfileView: View {
+    @State private var selectedCategory: ProfileCategory = .complete
+    
     var body: some View {
-        Text("Profile")
+        
+        NavigationStack {
+            CategoryPiker(selectedCategory: $selectedCategory)
+            
+            Spacer()
+            
+            Text("Profile")
+                .navigationTitle("Profile")
+
+            Spacer()
+        }
+    }
+}
+
+private struct CategoryPiker: View {
+    @Binding var selectedCategory: ProfileCategory
+    
+    var body: some View {
+        Picker("Select Category", selection: $selectedCategory) {
+            ForEach(ProfileCategory.allCases) { category in
+                Text(category.rawValue)
+                    .tag(category)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding()
     }
 }
 

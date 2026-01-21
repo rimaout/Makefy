@@ -13,9 +13,11 @@ struct SearchView: View {
     
     var body: some View {
         NavigationStack {
+            
             Spacer()
             
-            Text("Showing results for: \(selectedCategory.rawValue)")
+            Text("Search")
+                .navigationTitle("Search")
             
             Spacer()
             
@@ -24,7 +26,7 @@ struct SearchView: View {
     }
 }
 
-struct CategoryPiker: View {
+private struct CategoryPiker: View {
     @Binding var selectedCategory: SearchCategory
     
     var body: some View {
