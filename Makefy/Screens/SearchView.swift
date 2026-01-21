@@ -8,11 +8,33 @@
 import SwiftUI
 
 struct SearchView: View {
+    
+    @Binding var selectedCategory: SearchCategory
+    
     var body: some View {
-        Text("Search")
+        NavigationStack {
+            Spacer()
+            
+            Text("Showing results for: \(selectedCategory.rawValue)")
+            
+            Spacer()
+            
+            CategoryPiker(selectedCategory: $selectedCategory)
+        }
     }
 }
 
-#Preview {
-    SearchView()
+struct CategoryPiker: View {
+    @Binding var selectedCategory: SearchCategory
+    
+    var body: some View {
+        Picker("Select Category", selection: $selectedCategory) {
+            ForEach(SearchCategory.allCases) { category in
+                Text(category.rawValue)
+                    .tag(category)
+            }
+        }
+        .pickerStyle(.segmented)
+        .padding()
+    }
 }
