@@ -43,6 +43,9 @@ private struct CategoryPiker: View {
             }
         }
         .pickerStyle(.segmented)
+        .background(.ultraThinMaterial) // Creates the glass effect
+        .clipShape(RoundedRectangle(cornerRadius: 20))
+        .padding(.horizontal, 60)
         .padding()
     }
 }
