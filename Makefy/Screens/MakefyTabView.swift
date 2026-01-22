@@ -5,9 +5,9 @@ enum Tabs: Hashable {
 }
 
 enum SearchCategory: String, CaseIterable, Identifiable {
-    case build  = "Build"
-    case reuse  = "Reuse"
-    case user = "Users"
+    case build = "Build"
+    case reuse = "Reuse"
+    case user  = "Users"
     
     var id: String { self.rawValue }
 }
@@ -49,7 +49,8 @@ struct MakefyTabView: View {
                 value: .search,
                 role: .search) {
                 
-                SearchView(selectedCategory: $selectedCategory)
+                SearchView(selectedCategory: $selectedCategory,
+                           searchText: $searchText)
                     .searchable(
                         text: $searchText,
                         prompt: searchPrompt
@@ -73,7 +74,6 @@ struct MakefyTabView: View {
     var isHomeTab: Bool {
         return selectedTab == .home
     }
-    
 }
 
 struct CreateView: View {
