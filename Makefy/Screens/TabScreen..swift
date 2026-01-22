@@ -12,7 +12,7 @@ enum SearchCategory: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }
 }
 
-struct MakefyTabView: View {
+struct TabScreen: View {
     // Tab Data
     @State private var selectedTab: Tabs = .home
     @State private var showCreateSheet = false
@@ -37,11 +37,11 @@ struct MakefyTabView: View {
         TabView(selection: tabSelection) {
             
             Tab("Home", systemImage: "house", value: .home) {
-                HomeView()
+                HomeScreen()
             }
             
             Tab("Profile", systemImage: "person", value: .profile) {
-                ProfileView()
+                ProfileScreen()
             }
             
             Tab("Action",
@@ -49,7 +49,7 @@ struct MakefyTabView: View {
                 value: .search,
                 role: .search) {
                 
-                SearchView(selectedCategory: $selectedCategory,
+                SearchScreen(selectedCategory: $selectedCategory,
                            searchText: $searchText)
                     .searchable(
                         text: $searchText,
@@ -81,5 +81,5 @@ struct CreateView: View {
 }
     
 #Preview {
-    MakefyTabView()
+    TabScreen()
 }

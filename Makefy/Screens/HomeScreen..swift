@@ -1,5 +1,5 @@
 //
-//  Profile.swift
+//  Home.swift
 //  Makefy
 //
 //  Created by Matteo on 20/01/26.
@@ -7,15 +7,15 @@
 
 import SwiftUI
 
-private enum ProfileCategory: String, CaseIterable, Identifiable {
-    case complete  = "Complete"
-    case draft  = "Draft"
+private enum HomeCategory: String, CaseIterable, Identifiable {
+    case explore = "Explore"
+    case fiends  = "Friends"
     
     var id: String { self.rawValue }
 }
 
-struct ProfileView: View {
-    @State private var selectedCategory: ProfileCategory = .complete
+struct HomeScreen: View {
+    @State private var selectedCategory: HomeCategory = .explore
     
     var body: some View {
         
@@ -24,20 +24,21 @@ struct ProfileView: View {
             
             Spacer()
             
-            Text("Profile")
-                .navigationTitle("Profile")
-
+            Text("Home")
+                .navigationTitle("Home")
+         
             Spacer()
         }
+        .navigationTitle("Profile")
     }
 }
 
 private struct CategoryPiker: View {
-    @Binding var selectedCategory: ProfileCategory
+    @Binding var selectedCategory: HomeCategory
     
     var body: some View {
         Picker("Select Category", selection: $selectedCategory) {
-            ForEach(ProfileCategory.allCases) { category in
+            ForEach(HomeCategory.allCases) { category in
                 Text(category.rawValue)
                     .tag(category)
             }
@@ -51,5 +52,5 @@ private struct CategoryPiker: View {
 }
 
 #Preview {
-    ProfileView()
+    HomeScreen()
 }

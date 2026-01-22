@@ -11,7 +11,7 @@ import SwiftUI
 struct MakefyApp: App {
     var body: some Scene {
         WindowGroup {
-            MakefyTabView()
+            TabScreen()
         }
     }
 }
