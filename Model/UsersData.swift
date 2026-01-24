@@ -1,6 +1,6 @@
 import Foundation
 
-struct User: Identifiable {
+struct User: Identifiable, Hashable {
     let id: Int
     let name: String
     let username: String
@@ -10,7 +10,7 @@ struct User: Identifiable {
 
 struct UsersMockData {
     static let loggedUser = rima
-    static let users = [ rima, chiaredaze, brolore, alem, crostata, rima2, rima3 ]
+    static let users = [ rima, chiaredaze, brolore, alem, crostata ]
     
     static let rima = User(id: 0,
                            name: "Matteo",
@@ -41,16 +41,4 @@ struct UsersMockData {
                                username: "crostataa",
                                imageName: "crostata_pfp",
                                description: "Ciao sono Cristina")
-    
-    static let rima2 = User(id: 5,
-                           name: "Matteo",
-                           username: "rima",
-                           imageName: "rima_pfp",
-                           description: "Ciao sono Matteo")
-    
-    static let rima3 = User(id: 6,
-                           name: "Matteo",
-                           username: "rima",
-                           imageName: "rima_pfp",
-                           description: "Ciao sono Matteo")
 }
