@@ -9,6 +9,8 @@ private enum HomeCategory: String, CaseIterable, Identifiable {
 
 struct HomeScreen: View {
     @State private var selectedCategory: HomeCategory = .explore
+    @State private var selectedProject: Project?
+    @State private var isShowingDetail = false
     
     let spacing: CGFloat = 12  // Spacing between cells
     var columns: [GridItem] {[
@@ -17,26 +19,35 @@ struct HomeScreen: View {
             ]}
     
     var body: some View {
-        
-        NavigationStack {
-            
-            CategoryPicker(selectedCategory: $selectedCategory)
-            
-            ScrollView {
-                LazyVGrid(columns: columns, spacing: spacing) {
-                    
-                    ForEach(ProjectMockData.projects) { project in
-                        NavigationLink(value: project) {
-                            ProjectGridCell(project: project)
+        ZStack {
+            NavigationStack {
+                
+                CategoryPicker(selectedCategory: $selectedCategory)
+                
+                ScrollView {
+                    LazyVGrid(columns: columns, spacing: spacing) {
+                        
+                        ForEach(ProjectMockData.projects) { project in
+                            NavigationLink(value: project) {
+                                ProjectGridCell(project: project)
+                                    .onTapGesture {
+                                        selectedProject = project
+                                        isShowingDetail = true
+                                    }
+                            }
                         }
+                        
                     }
-                    
+                    // 4. Add horizontal padding to the Grid (This creates the outer edge space)
+                    .padding(.horizontal, spacing)
                 }
-                // 4. Add horizontal padding to the Grid (This creates the outer edge space)
-                .padding(.horizontal, spacing)
-                .padding(.top, 10) // Optional: Add some space between Picker and Grid
+                .navigationTitle("Home")
             }
-            .navigationTitle("Home")
+            .blur(radius: isShowingDetail ? 2 : 0) // blur if the modal (ProjectDetailCardView) is active
+            
+            if isShowingDetail {
+                ProjectDetailCardView(project: selectedProject!, isShowingDetail: $isShowingDetail)
+            }
         }
     }
 }
