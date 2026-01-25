@@ -1,5 +1,5 @@
 //
-//  ReusesSearchView.swift
+//  BuildsSearchView.swift
 //  Makefy
 //
 //  Created by Matteo on 05/05/86 AM.
@@ -7,7 +7,7 @@
 
 import SwiftUI
 
-struct ReusesSearch: View {
+struct BuildsSearch: View {
     @Binding var searchText: String
     
     var body: some View {
@@ -24,16 +24,16 @@ private struct SearchEmptyView: View {
     var body: some View {
         ContentUnavailableView {
             Label {
-                Text("Search Reuse")
+                Text("Search Builds")
             } icon: {
-                Image(systemName: "arrow.triangle.2.circlepath")
+                Image(systemName: "hammer")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
-                    .frame(width: 50, height: 50) // 1. Force exact same size
+                    .frame(width: 50, height: 50)
                     .foregroundStyle(.secondary)
             }
         } description: {
-            Text("Find items or materials you can reuse.")
+            Text("Type a keyword to find projects to build.")
         }
     }
 }
