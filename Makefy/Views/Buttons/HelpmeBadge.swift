@@ -1,13 +1,10 @@
-//
-//  HelpmeBadge.swift
-//  Makefy
-//
-//  Created by Matteo on 06/05/86 AM.
-//
-
 import SwiftUI
 
 struct HelpmeBadge: View {
+    @State private var showHelpInfo = false
+    
+    let helpInfoText = "When you see this badge it means that with this post the user is asking for help to reuse something."
+
     var body: some View {
         HStack(spacing: 4) {
 
@@ -24,6 +21,14 @@ struct HelpmeBadge: View {
         .padding(.vertical, 5)         // Padding inside the capsule (top/bottom)
         .foregroundStyle(.foreground)
         .glassEffect(.regular.interactive())
+        .onTapGesture {
+            showHelpInfo = true
+        }
+        .alert("Reuse Help", isPresented: $showHelpInfo) {
+            Button("Got it", role: .cancel) { }
+        } message: {
+            Text(helpInfoText)
+        }
     }
 }
 
