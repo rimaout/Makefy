@@ -11,7 +11,7 @@ struct ProjectPolaroidView: View {
     }
     
     var body: some View {
-        ZStack(alignment: .topTrailing) {
+        ZStack() {
             
             VStack(alignment: .leading, spacing: 16) {
                 
@@ -35,17 +35,13 @@ struct ProjectPolaroidView: View {
             .padding(14)
             
             XDismissButton(toDismiss: $isShowingPolaroid)
-                .padding(25)
+                .positioned(at: .topTrailing, padding: 25)
                 
             ExpandButton(project:project, action: onExpand)
-                .padding(14)
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
+                .positioned(at: .bottomTrailing, padding: 14)
                 
-            if project.isHelp {
-                HelpmeBadge()
-                    .padding(25)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-            }
+            HelpmeBadge(isActive: project.isHelp, size: .medium)
+                .positioned(at: .topLeading, padding: 25)
         }
         .frame(width: 330, height: 550)
 
@@ -101,5 +97,13 @@ struct ProjectImageCarousel: View {
         }
         .tabViewStyle(.page)
         .clipShape(ContainerRelativeShape())
+    }
+}
+
+private extension View {
+    func positioned(at alignment: Alignment, padding: CGFloat = 25) -> some View {
+        self
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: alignment)
+            .padding(padding)
     }
 }

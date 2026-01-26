@@ -7,7 +7,7 @@ struct ProjectGridCell: View {
     let cardRadius: CGFloat = 16
     
     var body: some View {
-        ZStack(alignment: .topTrailing) {
+        ZStack(alignment: .topLeading) {
             
             Image(project.imagesNames[0])
                 .resizable()
@@ -15,9 +15,9 @@ struct ProjectGridCell: View {
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .frame(height: 280)
             
-            if project.isHelp == true {
-                HelpmeBadge().padding(8)
-            }
+            HelpmeBadge(isActive: project.isHelp, size: .small)
+                .padding(8)
+    
         }
         .containerShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
         .clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
