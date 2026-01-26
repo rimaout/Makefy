@@ -1,8 +1,14 @@
 import SwiftUI
 
-struct ProjectDetailCardView: View {
+struct ProjectPolaroidView: View {
     let project: Project
-    @Binding var isShowingDetail: Bool
+    @Binding var isShowingPolaroid: Bool
+    var onExpand: () -> Void
+        
+    // Reusable Card Shape
+    private var cardShape: RoundedRectangle {
+        RoundedRectangle(cornerRadius: 34, style: .continuous)
+    }
     
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -12,12 +18,10 @@ struct ProjectDetailCardView: View {
                 ProjectImageCarousel(images: project.imagesNames)
                 
                 HStack {
-                    Image(project.user.imageName)
-                        .resizable()
-                        .aspectRatio(contentMode: .fill)
-                        .frame(width: 55, height: 55)
-                        .clipShape(Circle())
-                        .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 1))
+                    ProfileImage(imageName: project.user.imageName)
+                        .onTapGesture {
+                            //todo: open profile
+                        }
                     
                     VStack(alignment: .leading) {
                         Text(project.title)
@@ -30,13 +34,13 @@ struct ProjectDetailCardView: View {
             }
             .padding(14)
             
-            XDismissButton(toDismiss: $isShowingDetail)
+            XDismissButton(toDismiss: $isShowingPolaroid)
                 .padding(25)
                 
-            ExpandButton(project:project)
+            ExpandButton(project:project, action: onExpand)
                 .padding(14)
                 .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomTrailing)
-            
+                
             if project.isHelp {
                 HelpmeBadge()
                     .padding(25)
@@ -44,21 +48,41 @@ struct ProjectDetailCardView: View {
             }
         }
         .frame(width: 330, height: 550)
+
         .background(Color(.systemBackground))
-        .containerShape(.rect(cornerRadius: 34, style: .continuous))
+        .containerShape(cardShape)
+        .clipShape(cardShape)
+        .shadow(color: .black.opacity(0.25), radius: 15, x: 0, y: 5)
+    }
+}
+
+struct ProfileImage: View {
+    let imageName: String
+    
+    var body: some View {
+        Image(imageName)
+            .resizable()
+            .aspectRatio(contentMode: .fill)
+            .frame(width: 55, height: 55)
+            .clipShape(Circle())
+            .overlay(Circle().stroke(Color.gray.opacity(0.3), lineWidth: 1))
+            .glassEffect(.regular.interactive())
+            .shadow(color: .black.opacity(0.1), radius: 15, x: 0, y: 5)
     }
 }
 
 struct ExpandButton: View {
     let project: Project
+    var action: () -> Void
     
     var body: some View {
         Image(systemName: "arrow.up.left.and.arrow.down.right")
             .font(.title2)
             .frame(width: 50, height: 50)
             .glassEffect(.regular.interactive())
+            .shadow(color: .black.opacity(0.1), radius: 15, x: 0, y: 5)
             .onTapGesture {
-                //Expand
+                action()
             }
     }
 }
@@ -78,8 +102,4 @@ struct ProjectImageCarousel: View {
         .tabViewStyle(.page)
         .clipShape(ContainerRelativeShape())
     }
-}
-
-#Preview {
-    ProjectDetailCardView(project: ProjectMockData.sampleProject, isShowingDetail: .constant(true))
 }
