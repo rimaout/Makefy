@@ -12,7 +12,7 @@ struct XDismissButton: View {
             Image(systemName: "xmark")
                 .font(.system(size: 17, weight: .bold))
                 .foregroundStyle(.foreground)
-                .frame(width: 38, height: 38)
+                .frame(width: 32, height: 32)
                 .glassEffect(.regular.interactive())
         }
     }
