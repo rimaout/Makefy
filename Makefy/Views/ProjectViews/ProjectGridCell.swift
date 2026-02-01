@@ -4,23 +4,23 @@ struct ProjectGridCell: View {
     var project: Project
     
     // Constants
-    let cardRadius: CGFloat = 16
+    let cardRadius: CGFloat = 22
     
     var body: some View {
-        ZStack(alignment: .topLeading) {
+        ZStack(alignment: .topTrailing) {
             
             Image(project.imagesNames[0])
                 .resizable()
                 .scaledToFill()
                 .frame(minWidth: 0, maxWidth: .infinity)
                 .frame(height: 280)
+                .clipShape(.rect(corners: .concentric, isUniform: true))
             
             HelpmeBadge(isActive: project.isHelp, size: .small)
                 .padding(8)
     
         }
-        .containerShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
-        .clipShape(RoundedRectangle(cornerRadius: cardRadius, style: .continuous))
+        .containerShape(.rect(cornerRadius: cardRadius, style: .continuous))
     }
 }
 

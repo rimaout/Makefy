@@ -7,13 +7,13 @@ struct ProjectPolaroidView: View {
         
     // Reusable Card Shape
     private var cardShape: RoundedRectangle {
-        RoundedRectangle(cornerRadius: 34, style: .continuous)
+        RoundedRectangle(cornerRadius: 40, style: .continuous)
     }
     
     var body: some View {
         ZStack() {
             
-            VStack(alignment: .leading, spacing: 16) {
+            VStack(alignment: .leading, spacing: 10) {
                 
                 ProjectImageCarousel(images: project.imagesNames)
                 
@@ -32,7 +32,7 @@ struct ProjectPolaroidView: View {
                     }
                 }
             }
-            .padding(14)
+            .padding(12)
             
             XDismissButton(toDismiss: $isShowingPolaroid)
                 .positioned(at: .topTrailing, padding: 25)
@@ -83,7 +83,7 @@ struct ExpandButton: View {
     }
 }
 
-struct ProjectImageCarousel: View {
+private struct ProjectImageCarousel: View {
     let images: [String]
     
     var body: some View {
