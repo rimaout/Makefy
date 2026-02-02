@@ -1,26 +1,21 @@
-//
-//  SearchView.swift
-//  Makefy
-//
-//  Created by Matteo on 20/01/26.
-//
-
 import SwiftUI
 
 struct SearchScreen: View {
     @Binding var selectedCategory: SearchCategory
     @Binding var searchText: String
     
+    @State private var path = NavigationPath()
+    
     var body: some View {
-        NavigationStack {
+        NavigationStack(path: $path) {
             ZStack(alignment: .bottom) {
                 
                 switch selectedCategory {
                     case .build:
-                        BuildsSearch(searchText: $searchText)
+                        BuildsSearch(searchText: $searchText, path: $path)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     case .reuse:
-                        ReusesSearch(searchText: $searchText)
+                    ReusesSearch(searchText: $searchText, path: $path)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     case .user:
                         UsersSearch(searchText: $searchText)
@@ -30,6 +25,7 @@ struct SearchScreen: View {
                 
             }
             .navigationTitle("Search")
+            .toolbarTitleDisplayMode(.inlineLarge)
         }
     }
 }

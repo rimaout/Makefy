@@ -9,8 +9,6 @@ struct UsersSearch: View {
     }
     
     private var userList: [User] = UsersMockData.users
-    private var selectedUser: User?
-    private var isShowingDetail = false
     
     var filteredUsers: [User] {
         let filtered = searchText.isEmpty ? userList : userList.filter { user in

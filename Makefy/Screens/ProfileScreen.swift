@@ -28,6 +28,7 @@ struct ProfileScreen: View {
                 
                 Text("Profile")
                     .navigationTitle("Profile")
+                    .toolbarTitleDisplayMode(.inlineLarge)
                 
                 Spacer()
             }

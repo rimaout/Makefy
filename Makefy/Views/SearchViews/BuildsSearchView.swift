@@ -1,20 +1,61 @@
-//
-//  BuildsSearchView.swift
-//  Makefy
-//
-//  Created by Matteo on 05/05/86 AM.
-//
-
 import SwiftUI
 
 struct BuildsSearch: View {
     @Binding var searchText: String
+    @Binding var path: NavigationPath
+
+    @State private var selectedProject: Project?
+    @State private var isShowingPolaroid = false
+    
+    init(searchText: Binding<String>, path: Binding<NavigationPath>) {
+        self._searchText = searchText
+        self._path = path
+    }
+    
+    private var projectList: [Project] = ProjectMockData.projects
+    
+    var filteredProjects: [Project] {
+        let filtered = searchText.isEmpty ? projectList : projectList.filter { project in
+            project.title.localizedCaseInsensitiveContains(searchText)
+        }
+        return filtered.sorted { $0.title < $1.title }
+    }
     
     var body: some View {
-        if searchText.isEmpty {
+        if searchText.isEmpty || filteredProjects.isEmpty {
             SearchEmptyView()
         } else {
-            Text("Results for: \(searchText)")
+            ZStack {
+                // LAYER 1 (GRID)
+                ScrollView() {
+                    ProjectGridView(
+                        projectList: filteredProjects,
+                        selectedProject: $selectedProject,
+                        isShowingPolaroid: $isShowingPolaroid,
+                        path: $path
+                    )
+                    .navigationDestination(for: Project.self) { project in
+                        ProjectDetailView(project: project)
+                    }
+                }
+                .blur(radius: isShowingPolaroid ? 10 : 0)
+            }
+            
+            // LAYER 2: (POLAROID VIEW)
+            if isShowingPolaroid {
+                ProjectPolaroidLayer(
+                    project: selectedProject,
+                    isShowingPolaroid: $isShowingPolaroid,
+                    onExpandAction: {
+                        if let projectToNav = selectedProject {
+                            isShowingPolaroid = false
+                            path.append(projectToNav)
+                        }
+                    }
+                )
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
+                .zIndex(1) // Ensures it stays on top during animation
+            }
         }
     }
 }
