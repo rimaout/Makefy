@@ -1,6 +1,25 @@
 import SwiftUI
 
-struct ProjectPolaroidView: View {
+
+struct ProjectPolaroidLayer: View {
+    let project: Project?
+    @Binding var isShowingPolaroid: Bool
+    var onExpandAction: () -> Void
+    
+    var body: some View {
+        OverlayDeactivationLayer(isShowingOverlay: $isShowingPolaroid)
+        
+        ProjectPolaroidView(
+            project: project!,
+            isShowingPolaroid: $isShowingPolaroid,
+            onExpand: {
+                onExpandAction()
+            }
+        )
+    }
+}
+
+fileprivate struct ProjectPolaroidView: View {
     let project: Project
     @Binding var isShowingPolaroid: Bool
     var onExpand: () -> Void
@@ -49,6 +68,22 @@ struct ProjectPolaroidView: View {
         .containerShape(cardShape)
         .clipShape(cardShape)
         .shadow(color: .black.opacity(0.25), radius: 15, x: 0, y: 5)
+    }
+}
+
+struct OverlayDeactivationLayer: View {
+    @Binding var isShowingOverlay: Bool
+    
+    var body: some View {
+        Color.black.opacity(0.2) // Slight dim to focus attention
+            .ignoresSafeArea()
+            .onTapGesture {
+                // Close when tapping outside
+                withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                    isShowingOverlay = false
+                }
+            }
+            .transition(.opacity) // Fade in/out
     }
 }
 

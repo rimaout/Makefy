@@ -1,6 +1,42 @@
 import SwiftUI
 
-struct ProjectGridCell: View {
+struct ProjectGridView: View {
+    
+    // MARK: - Inputs
+    var projectList: [Project]
+    @Binding var selectedProject: Project?
+    @Binding var isShowingPolaroid: Bool
+    @Binding var path: NavigationPath
+    
+    // MARK: - Layout Constants
+    private let spacing: CGFloat = 12
+    private var columns: [GridItem] {
+        [GridItem(.flexible(), spacing: spacing), GridItem(.flexible(), spacing: spacing)]
+    }
+    
+    // MARK: - Body
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: spacing) {
+            ForEach(projectList) { project in
+                PressableProjectGridCell(
+                    project: project,
+                    
+                    onTap: { path.append(project) },
+                    
+                    onLongPress: {
+                        selectedProject = project
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.7)) {
+                            isShowingPolaroid = true
+                        }
+                    }
+                )
+            }
+        }
+        .padding(.horizontal, spacing)
+    }
+}
+
+fileprivate struct ProjectGridCell: View {
     var project: Project
     
     // Constants
@@ -24,7 +60,7 @@ struct ProjectGridCell: View {
     }
 }
 
-struct PressableProjectGridCell: View {
+fileprivate struct PressableProjectGridCell: View {
     let project: Project
     let onTap: () -> Void       // Action for short tap
     let onLongPress: () -> Void // Action for long hold
