@@ -1,56 +1,46 @@
-//
-//  Profile.swift
-//  Makefy
-//
-//  Created by Matteo on 20/01/26.
-//
-
 import SwiftUI
-
-private enum ProfileCategory: String, CaseIterable, Identifiable {
-    case complete = "Projects"
-    case helpme   = "Helpme"
-    
-    var id: String { self.rawValue }
-}
 
 struct ProfileScreen: View {
     @State private var loggedUser: User = UsersMockData.loggedUser
-    @State private var selectedCategory: ProfileCategory = .complete
     
     var body: some View {
         NavigationStack {
-            ScrollView {
+            HeaderPageScrollView() {
                 
-                CategoryPiker(selectedCategory: $selectedCategory)
-                    
-                Spacer()
+                RoundedRectangle(cornerRadius: 30, style: .continuous)
+                    .fill(.yellow.gradient)
+                    .frame(height: 250)
+                    .padding(15)
                 
-                Text("Profile")
-                    .navigationTitle("Profile")
-                    .toolbarTitleDisplayMode(.inlineLarge)
+            } labels: {
                 
-                Spacer()
+                PageLabel(title: "Projects", symbolImage: "hammer")
+                PageLabel(title: "Helpmes",  symbolImage: "arrow.triangle.2.circlepath")
+                
+            } pages: {
+                
+                DummyView(.red, count: 10)
+                DummyView(.green, count: 20)
+                
+            } onRefresh: {
+                
+                print("Refresh Data")
+                
             }
         }
     }
-}
-
-private struct CategoryPiker: View {
-    @Binding var selectedCategory: ProfileCategory
     
-    var body: some View {
-        Picker("Select Category", selection: $selectedCategory) {
-            ForEach(ProfileCategory.allCases) { category in
-                Text(category.rawValue)
-                    .tag(category)
+    //Dummy View
+    @ViewBuilder
+    private func DummyView(_ color: Color, count: Int) -> some View {
+        LazyVStack(spacing: 12) {
+            ForEach(0..<count, id: \.self) { index in
+                RoundedRectangle(cornerRadius: 12)
+                    .fill(color.gradient)
+                    .frame(height: 45)
             }
         }
-        .pickerStyle(.segmented)
-        .background(.ultraThinMaterial) // Creates the glass effect
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .padding(.horizontal, 60)
-        .padding()
+        .padding(15)
     }
 }
 
