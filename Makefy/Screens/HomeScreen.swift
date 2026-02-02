@@ -19,6 +19,8 @@ struct HomeScreen: View {
             // LAYER 1 (GRID)
             NavigationStack(path: $path) {
                 ScrollView() {
+                    CustomTitleView(titleText: "Home")
+                    
                     ProjectGridView(
                         projectList: ProjectMockData.projects,
                         selectedProject: $selectedProject,
@@ -29,8 +31,6 @@ struct HomeScreen: View {
                         ProjectDetailView(project: project)
                     }
                 }
-                .navigationTitle("Home")
-                .toolbarTitleDisplayMode(.inlineLarge)
             }
             .blur(radius: isShowingPolaroid ? 10 : 0)
             

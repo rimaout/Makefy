@@ -7,6 +7,8 @@ struct ProfileScreen: View {
         NavigationStack {
             HeaderPageScrollView() {
                 
+                CustomTitleView(titleText: "Profile")
+                
                 RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .fill(.yellow.gradient)
                     .frame(height: 250)
