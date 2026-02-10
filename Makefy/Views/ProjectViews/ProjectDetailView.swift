@@ -4,6 +4,7 @@ struct ProjectDetailView: View {
     let project: Project
     @State private var isLiked = false
     @State private var showCommentsSheet = false
+    @State private var showHelpInfo = false
         
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -58,13 +59,43 @@ struct ProjectDetailView: View {
                     .padding(.bottom, 40)
                 }
             }
-            
-            HelpmeBadge(isActive: project.isHelp, size: .big)
-                .padding(.horizontal, 17)
-                .padding(.vertical, 63)
         }
         .ignoresSafeArea(edges: .top) // Lets the image go behind the notch/status bar
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar(.hidden, for: .tabBar)
+        .toolbar {
+            if project.isHelp {
+                ToolbarItem(placement: .topBarTrailing) {
+                    HStack {
+                        Text("Helpme").bold()
+                        
+                        Image(systemName: "arrow.3.trianglepath")
+                            .foregroundStyle(.green)
+                            .font(.subheadline)
+                    }
+                    .padding(.horizontal, 10)
+                    .onTapGesture {
+                        showHelpInfo = true
+                    }
+                }
+            }
+            
+            ToolbarItem(placement: .bottomBar) {
+                Image(systemName: "message.fill")
+                    .onTapGesture { showCommentsSheet = true }
+            }
+            
+            ToolbarSpacer(placement: .bottomBar)
+                
+        }
+        .sheet(isPresented: $showCommentsSheet) {
+            ProjectCommentsView(project: project)
+        }
+        .alert("Reuse Help", isPresented: $showHelpInfo) {
+            Button("Got it", role: .cancel) { }
+        } message: {
+            Text(HelpmeBadge.helpInfoText)
+        }
     }
 }
 

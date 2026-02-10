@@ -11,7 +11,7 @@ struct HelpmeBadge: View {
     var size: BadgeSize
     
     @State private var showHelpInfo = false
-    let helpInfoText = "When you see this badge it means that with this post the user is asking for help to reuse something."
+    static let helpInfoText = "When you see this badge it means that with this post the user is asking for help to reuse something."
     
     // MARK: - Computed Styles based on Size
     
@@ -79,7 +79,7 @@ struct HelpmeBadge: View {
             .alert("Reuse Help", isPresented: $showHelpInfo) {
                 Button("Got it", role: .cancel) { }
             } message: {
-                Text(helpInfoText)
+                Text(HelpmeBadge.helpInfoText)
             }
         }
     }
