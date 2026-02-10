@@ -2,7 +2,7 @@ import SwiftUI
 
 private enum HomeCategory: String, CaseIterable, Identifiable {
     case explore = "Explore"
-    case fiends  = "Friends"
+    case friends  = "Friends"
     
     var id: String { self.rawValue }
 }
@@ -19,8 +19,6 @@ struct HomeScreen: View {
             // LAYER 1 (GRID)
             NavigationStack(path: $path) {
                 ScrollView() {
-                    CustomTitleView(titleText: "Home")
-                    
                     ProjectGridView(
                         projectList: ProjectMockData.projects,
                         selectedProject: $selectedProject,
@@ -29,6 +27,26 @@ struct HomeScreen: View {
                     )
                     .navigationDestination(for: Project.self) { project in
                         ProjectDetailView(project: project)
+                    }
+                }
+                .navigationTitle("Home")
+                .toolbarTitleDisplayMode(.inlineLarge)
+                .toolbar {                    
+                    ToolbarItem {
+                        Picker("category", selection: $selectedCategory) {
+                            Text("Explore").tag(HomeCategory.explore)
+                            Text("Friends").tag(HomeCategory.friends)
+                        }.pickerStyle(.segmented)
+                    }
+                    
+                    ToolbarSpacer()
+                    
+                    ToolbarItem {
+                        Button {
+                            // todo: open post selection
+                        } label: {
+                            Image(systemName: "plus")
+                        }
                     }
                 }
             }
@@ -50,24 +68,6 @@ struct HomeScreen: View {
                 .zIndex(1) // Ensures it stays on top during animation
             }
         }
-    }
-}
-
-private struct CategoryPicker: View {
-    @Binding var selectedCategory: HomeCategory
-    
-    var body: some View {
-        Picker("Select Category", selection: $selectedCategory) {
-            ForEach(HomeCategory.allCases) { category in
-                Text(category.rawValue)
-                    .tag(category)
-            }
-        }
-        .pickerStyle(.segmented)
-        .background(.ultraThinMaterial) // Creates the glass effect
-        .clipShape(RoundedRectangle(cornerRadius: 20))
-        .padding(.horizontal, 60)
-        .padding()
     }
 }
     
