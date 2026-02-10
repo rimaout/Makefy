@@ -3,57 +3,74 @@ import SwiftUI
 struct ProfileScreen: View {
     @State private var loggedUser: User = UsersMockData.loggedUser
     
+    @State private var selectedProject: Project?
+    @State private var isShowingPolaroid = false
+    @State private var path = NavigationPath()
+    
+    private var userProjects: [Project] = ProjectMockData.projects
+    private var userHelpmes:  [Project] = ProjectMockData.projects
+    
     var body: some View {
-        NavigationStack {
-            HeaderPageScrollView() {
-                RoundedRectangle(cornerRadius: 30, style: .continuous)
-                    .fill(.yellow.gradient)
-                    .frame(height: 250)
-                    .padding(15)
-                
-            } labels: {
-                
-                PageLabel(title: "Projects", symbolImage: "hammer")
-                PageLabel(title: "Helpmes",  symbolImage: "arrow.triangle.2.circlepath")
+        ZStack {
             
-            } pages: {
-                
-                DummyView(.red, count: 10)
-                DummyView(.green, count: 20)
-                
-            } onRefresh: {
-                
-                print("Refresh Data")
-                
-            }
-            .toolbar {
-                ToolbarItem {
-                    Button {
-                        //todo:
-                    } label: {
-                        Image(systemName: "plus")
+            // Layer 1
+            NavigationStack(path: $path) {
+                HeaderPageScrollView() {
+                    RoundedRectangle(cornerRadius: 30, style: .continuous)
+                        .fill(.yellow.gradient)
+                        .frame(height: 250)
+                        .padding(15)
+                    
+                } labels: {
+                    
+                    PageLabel(title: "Projects", symbolImage: "hammer")
+                    PageLabel(title: "Helpmes",  symbolImage: "arrow.triangle.2.circlepath")
+                    
+                } pages: {
+                    
+                    ProjectGridView(projectList: userProjects, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                        .padding(.top, 7)
+                    
+                    ProjectGridView(projectList: userHelpmes, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                        .padding(.top, 7)
+                    
+                    
+                } onRefresh: {
+                    print("Refresh Data")
+                }
+                .toolbar {
+                    ToolbarItem {
+                        Button {
+                            //todo:
+                        } label: {
+                            Image(systemName: "plus")
+                        }
                     }
                 }
+                .navigationTitle("Profile")
+                .toolbarTitleDisplayMode(.inlineLarge)
+                
+                .navigationDestination(for: Project.self) { project in
+                    ProjectDetailView(project: project)
+                }
             }
-            .navigationTitle("Profile")
-            .toolbarTitleDisplayMode(.inlineLarge)
+            .blur(radius: isShowingPolaroid ? 10 : 0)
+                        
+            // LAYER 2: (POLAROID VIEW)
+            if isShowingPolaroid {
+                ProjectPolaroidLayer(
+                    project: selectedProject,
+                    isShowingPolaroid: $isShowingPolaroid,
+                    onExpandAction: {
+                        if let projectToNav = selectedProject {
+                            isShowingPolaroid = false
+                            path.append(projectToNav)
+                        }
+                    }
+                )
+                .transition(.scale(scale: 0.8).combined(with: .opacity))
+                .zIndex(1)
+            }
         }
     }
-    
-    //Dummy View
-    @ViewBuilder
-    private func DummyView(_ color: Color, count: Int) -> some View {
-        LazyVStack(spacing: 12) {
-            ForEach(0..<count, id: \.self) { index in
-                RoundedRectangle(cornerRadius: 12)
-                    .fill(color.gradient)
-                    .frame(height: 45)
-            }
-        }
-        .padding(15)
-    }
-}
-
-#Preview {
-    ProfileScreen()
 }

@@ -76,6 +76,7 @@ struct HeaderPageScrollView<Header: View, Pages: View>: View {
             .scrollPosition(id: $activeTab)
             .scrollIndicators(.hidden)
             .scrollDisabled(mainScrollDisabled)
+            
             // Disabling Interaction when sroll view is animated, to avoid unintentional taps
             .allowsHitTesting(mainScrollPhase == .idle)
             .onScrollPhaseChange({ oldPhase, newPhase in
