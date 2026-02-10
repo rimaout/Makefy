@@ -6,9 +6,6 @@ struct ProfileScreen: View {
     var body: some View {
         NavigationStack {
             HeaderPageScrollView() {
-                
-                CustomTitleView(titleText: "Profile")
-                
                 RoundedRectangle(cornerRadius: 30, style: .continuous)
                     .fill(.yellow.gradient)
                     .frame(height: 250)
@@ -18,7 +15,7 @@ struct ProfileScreen: View {
                 
                 PageLabel(title: "Projects", symbolImage: "hammer")
                 PageLabel(title: "Helpmes",  symbolImage: "arrow.triangle.2.circlepath")
-                
+            
             } pages: {
                 
                 DummyView(.red, count: 10)
@@ -29,6 +26,17 @@ struct ProfileScreen: View {
                 print("Refresh Data")
                 
             }
+            .toolbar {
+                ToolbarItem {
+                    Button {
+                        //todo:
+                    } label: {
+                        Image(systemName: "plus")
+                    }
+                }
+            }
+            .navigationTitle("Profile")
+            .toolbarTitleDisplayMode(.inlineLarge)
         }
     }
     
