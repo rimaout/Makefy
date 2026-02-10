@@ -13,41 +13,21 @@ enum SearchCategory: String, CaseIterable, Identifiable {
 }
 
 struct TabScreen: View {
-    // Tab Data
-    @State private var selectedTab: Tabs = .home
-    @State private var showCreateSheet = false
-    
-    // Search Data
     @State private var searchText = ""
     @State private var selectedCategory: SearchCategory = .build
     
     var body: some View {
-        // Custom binding to intercept the "Plus" tap
-        let tabSelection = Binding<Tabs>(
-            get: { selectedTab },
-            set: { newTab in
-                if newTab == .search && selectedTab != .home {
-                    showCreateSheet = true
-                } else {
-                    selectedTab = newTab
-                }
-            }
-        )
-        
-        TabView(selection: tabSelection) {
+        TabView() {
             
-            Tab("Home", systemImage: "house", value: .home) {
+            Tab("Home", systemImage: "house") {
                 HomeScreen()
             }
             
-            Tab("Profile", systemImage: "person", value: .profile) {
+            Tab("Profile", systemImage: "person") {
                 ProfileScreen()
             }
             
-            Tab("Action",
-                systemImage: isHomeTab ? "magnifyingglass" : "plus",
-                value: .search,
-                role: .search) {
+            Tab(role: .search) {
                 
                 SearchScreen(selectedCategory: $selectedCategory,
                            searchText: $searchText)
@@ -56,10 +36,6 @@ struct TabScreen: View {
                         prompt: searchPrompt
                     )
             }
-        }
-        // Sheet for the "+" action
-        .sheet(isPresented: $showCreateSheet) {
-            CreateView()
         }
     }
     
@@ -70,16 +46,8 @@ struct TabScreen: View {
             case .user:  return "Search a User..."
         }
     }
-    
-    var isHomeTab: Bool {
-        return selectedTab == .home
-    }
 }
 
-struct CreateView: View {
-    var body: some View { Text("Create New Project Sheet") }
-}
-    
 #Preview {
     TabScreen()
 }
