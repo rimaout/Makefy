@@ -32,7 +32,7 @@ struct ProjectDetailView: View {
                             
                             VStack(alignment: .leading, spacing: 4) {
                                 Text(project.title)
-                                    .font(.title.bold()) // Larger font for Detail View
+                                    .font(.title.bold())
                                     .lineLimit(2)
                                 
                                 Text("@\(project.user.username)")
@@ -54,6 +54,18 @@ struct ProjectDetailView: View {
                             .font(.body)
                             .foregroundStyle(.secondary)
                             .lineSpacing(4)
+                        
+                        // - ITEMS LIST
+                        BlocksList(
+                            title: "Items Reused:",
+                            list: project.reuseList
+                        )
+                        
+                        // - TOOLS LIST
+                        BlocksList(
+                            title: "Tools Used:",
+                            list: project.toolList
+                        )
                     }
                     .padding(.horizontal, 20)
                     .padding(.bottom, 40)
@@ -63,6 +75,8 @@ struct ProjectDetailView: View {
         .ignoresSafeArea(edges: .top) // Lets the image go behind the notch/status bar
         .navigationBarTitleDisplayMode(.inline)
         .toolbar(.hidden, for: .tabBar)
+        
+        // MARK: - Top Toolbar
         .toolbar {
             if project.isHelp {
                 ToolbarItem(placement: .topBarTrailing) {
@@ -88,6 +102,8 @@ struct ProjectDetailView: View {
             ToolbarSpacer(placement: .bottomBar)
                 
         }
+        
+        // Sheets
         .sheet(isPresented: $showCommentsSheet) {
             ProjectCommentsView(project: project)
         }
@@ -99,6 +115,7 @@ struct ProjectDetailView: View {
     }
 }
 
+// MARK: - Helper Views
 private struct ProjectImageCarousel: View {
     let images: [String]
     
@@ -116,6 +133,41 @@ private struct ProjectImageCarousel: View {
     }
 }
 
+fileprivate struct BlocksList: View {
+    let title: String
+    let list: [String]
+    
+    var body: some View {
+        if !list.isEmpty {
+            VStack(alignment: .leading) {
+                Text(title)
+                    .font(.headline)
+                
+                // Simple visualization of the list
+                FlowLayout(items: list)
+            }
+        }
+    }
+}
+
+// Simple FlowLayout to display tags (Optional helper)
+struct FlowLayout: View {
+    var items: [String]
+    var body: some View {
+        HStack {
+            ForEach(items, id: \.self) { item in
+                Text(item)
+                    .font(.caption)
+                    .padding(8)
+                    .background(Color.gray.opacity(0.1))
+                    .cornerRadius(8)
+            }
+        }
+    }
+}
+
 #Preview {
-    ProjectDetailView(project: ProjectMockData.sampleProject)
+    NavigationStack {
+        ProjectDetailView(project: ProjectMockData.sampleProject)
+    }
 }

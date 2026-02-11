@@ -16,7 +16,7 @@ struct BuildsSearch: View {
     
     var filteredProjects: [Project] {
         let filtered = searchText.isEmpty ? projectList : projectList.filter { project in
-            project.title.localizedCaseInsensitiveContains(searchText)
+            project.title.localizedCaseInsensitiveContains(searchText) && !project.isHelp
         }
         return filtered.sorted { $0.title < $1.title }
     }

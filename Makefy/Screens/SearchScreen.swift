@@ -1,8 +1,8 @@
 import SwiftUI
 
 struct SearchScreen: View {
-    @Binding var selectedCategory: SearchCategory
     @Binding var searchText: String
+    @Binding var searchCategory: SearchCategory
     
     @State private var path = NavigationPath()
     
@@ -10,7 +10,7 @@ struct SearchScreen: View {
         NavigationStack(path: $path) {
             ZStack(alignment: .bottom) {
                 
-                switch selectedCategory {
+                switch searchCategory {
                     case .build:
                         BuildsSearch(searchText: $searchText, path: $path)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -21,7 +21,7 @@ struct SearchScreen: View {
                         UsersSearch(searchText: $searchText)
                 }
                 
-                CategoryPiker(selectedCategory: $selectedCategory)
+                CategoryPiker(selectedCategory: $searchCategory)
                 
             }
             .navigationTitle("Search")

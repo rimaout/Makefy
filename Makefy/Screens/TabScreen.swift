@@ -14,7 +14,7 @@ enum SearchCategory: String, CaseIterable, Identifiable {
 
 struct TabScreen: View {
     @State private var searchText = ""
-    @State private var selectedCategory: SearchCategory = .build
+    @State private var searchCategory: SearchCategory = .build
     
     var body: some View {
         TabView() {
@@ -29,8 +29,7 @@ struct TabScreen: View {
             
             Tab(role: .search) {
                 
-                SearchScreen(selectedCategory: $selectedCategory,
-                           searchText: $searchText)
+                SearchScreen(searchText: $searchText, searchCategory: $searchCategory)
                     .searchable(
                         text: $searchText,
                         prompt: searchPrompt
@@ -40,7 +39,7 @@ struct TabScreen: View {
     }
     
     var searchPrompt: String {
-        switch selectedCategory {
+        switch searchCategory {
             case .build: return "Search someting to Build..."
             case .reuse: return "Search someting to Reuse..."
             case .user:  return "Search a User..."
