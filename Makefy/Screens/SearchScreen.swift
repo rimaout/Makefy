@@ -3,29 +3,34 @@ import SwiftUI
 struct SearchScreen: View {
     @Binding var searchText: String
     @Binding var searchCategory: SearchCategory
-    
+        
     @State private var path = NavigationPath()
     
     var body: some View {
-        NavigationStack(path: $path) {
-            ZStack(alignment: .bottom) {
-                
-                switch searchCategory {
+        ZStack {
+            NavigationStack(path: $path) {
+                ZStack(alignment: .bottom) {
+                    
+                    switch searchCategory {
                     case .build:
                         BuildsSearch(searchText: $searchText, path: $path)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     case .reuse:
-                    ReusesSearch(searchText: $searchText, path: $path)
+                        ReusesSearch(searchText: $searchText, path: $path)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     case .user:
                         UsersSearch(searchText: $searchText)
+                    }
+                    
+                    CategoryPiker(selectedCategory: $searchCategory)
+                    
                 }
-                
-                CategoryPiker(selectedCategory: $searchCategory)
-                
+                .navigationDestination(for: Project.self) { project in
+                    ProjectDetailView(project: project)
+                }
+                .navigationTitle("Search")
+                .toolbarTitleDisplayMode(.inlineLarge)
             }
-            .navigationTitle("Search")
-            .toolbarTitleDisplayMode(.inlineLarge)
         }
     }
 }

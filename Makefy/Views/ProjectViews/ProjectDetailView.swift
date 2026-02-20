@@ -5,6 +5,10 @@ struct ProjectDetailView: View {
     @State private var isLiked = false
     @State private var showCommentsSheet = false
     @State private var showHelpInfo = false
+    
+    // MARK: - New States for Input
+    @State private var commentText: String = ""
+    @FocusState private var isInputFocused: Bool
         
     var body: some View {
         ZStack(alignment: .topTrailing) {
@@ -106,7 +110,12 @@ struct ProjectDetailView: View {
         // Sheets
         .sheet(isPresented: $showCommentsSheet) {
             ProjectCommentsView(project: project)
+                .presentationDragIndicator(.visible)              // visible handle on top
+                .presentationDetents([.medium, .large])           // resizable
+                .presentationBackground(Color(.systemBackground)) // fix for glass look when resized
         }
+        
+        // HelpMe Allert
         .alert("Reuse Help", isPresented: $showHelpInfo) {
             Button("Got it", role: .cancel) { }
         } message: {

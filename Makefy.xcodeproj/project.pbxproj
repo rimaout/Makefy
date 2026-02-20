@@ -16,11 +16,6 @@
 			path = Makefy;
 			sourceTree = "<group>";
 		};
-		9524FC8C2F22A07500DF0F15 /* Model */ = {
-			isa = PBXFileSystemSynchronizedRootGroup;
-			path = Model;
-			sourceTree = "<group>";
-		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -39,7 +34,6 @@
 			children = (
 				95213CD22F2019F100A80DF3 /* Makefy */,
 				95213CD12F2019F100A80DF3 /* Products */,
-				9524FC8C2F22A07500DF0F15 /* Model */,
 			);
 			sourceTree = "<group>";
 		};
@@ -68,7 +62,6 @@
 			);
 			fileSystemSynchronizedGroups = (
 				95213CD22F2019F100A80DF3 /* Makefy */,
-				9524FC8C2F22A07500DF0F15 /* Model */,
 			);
 			name = Makefy;
 			packageProductDependencies = (

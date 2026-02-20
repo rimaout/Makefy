@@ -25,12 +25,12 @@ struct HomeScreen: View {
                         isShowingPolaroid: $isShowingPolaroid,
                         path: $path
                     )
-                    .navigationDestination(for: Project.self) { project in
-                        ProjectDetailView(project: project)
-                    }
                 }
                 .navigationTitle("Home")
                 .toolbarTitleDisplayMode(.inlineLarge)
+                .navigationDestination(for: Project.self) { project in
+                    ProjectDetailView(project: project)
+                }
                 .toolbar {                    
                     ToolbarItem {
                         Picker("category", selection: $selectedCategory) {
