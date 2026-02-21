@@ -13,6 +13,14 @@ struct HomeScreen: View {
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
         
+    // MARK: - Initialization
+    init() {
+        // Define your custom font size and weight here
+        let font = UIFont.systemFont(ofSize: 16, weight: .semibold)
+        // Apply it to the selected states of the segmented picker
+        UISegmentedControl.appearance().setTitleTextAttributes([.font: font], for: .selected)
+    }
+    
     // MARK: - Body
     var body: some View {
         ZStack {
@@ -31,7 +39,7 @@ struct HomeScreen: View {
                 .navigationDestination(for: Project.self) { project in
                     ProjectDetailView(project: project)
                 }
-                .toolbar {                    
+                .toolbar {
                     ToolbarItem {
                         Picker("category", selection: $selectedCategory) {
                             Text("Explore").tag(HomeCategory.explore)
