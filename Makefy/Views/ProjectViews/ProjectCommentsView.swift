@@ -51,19 +51,27 @@ struct ProjectCommentsView: View {
         }
     }
     
-    // MARK: - Extracte d Input Bar View
+    // MARK: - Input Bar View
     var inputBar: some View {
-        HStack(alignment: .bottom, spacing: 0) {
+        HStack(alignment: .bottom, spacing: 4) {
             
-            // - Text Field
-            TextField("Write a comment", text: $commentText, axis: .vertical)
-                .padding(.vertical, 12)
-                .padding(.leading, 16)
-                // Add extra trailing padding if empty, less if button is there
-                .padding(.trailing, commentText.isEmpty ? 16 : 8)
-                .lineLimit(1...5)
-                .focused($isInputFocused)
-            
+            // - Icon & Text Field Group
+            HStack(spacing: 8) {
+                // Show the icon only when the text is empty
+                if commentText.isEmpty {
+                    Image(systemName: "message")
+                        .foregroundStyle(.secondary)
+                        .transition(.scale(scale: 0.8).combined(with: .opacity))
+                }
+                
+                TextField("Write a comment", text: $commentText, axis: .vertical)
+                    .lineLimit(1...5)
+                    .focused($isInputFocused)
+            }
+            .padding(.vertical, 12)
+            .padding(.leading, 16)
+            .padding(.trailing, commentText.isEmpty ? 16 : 8) // extra trailing padding if empty, less if button is there
+
             // - Send Button
             if !commentText.isEmpty {
                 Button {
