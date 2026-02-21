@@ -6,6 +6,7 @@ struct ProfileScreen: View {
     @State private var selectedProject: Project?
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
+    @State private var activeNewPostAction: ActiveNewPostAction?
     
     private var userProjects: [Project] = ProjectMockData.projects
     private var userHelpmes:  [Project] = ProjectMockData.projects
@@ -39,13 +40,7 @@ struct ProfileScreen: View {
                     print("Refresh Data")
                 }
                 .toolbar {
-                    ToolbarItem {
-                        Button {
-                            //todo:
-                        } label: {
-                            Image(systemName: "plus")
-                        }
-                    }
+                    ToolbarNewPostMenu(activeAction: $activeNewPostAction)
                 }
                 .navigationTitle("Profile")
                 .toolbarTitleDisplayMode(.inlineLarge)
@@ -70,6 +65,15 @@ struct ProfileScreen: View {
                 )
                 .transition(.scale(scale: 0.8).combined(with: .opacity))
                 .zIndex(1)
+            }
+        }
+        // MARK: - Full screen cover for New Pots Action
+        .fullScreenCover(item: $activeNewPostAction) { action in
+            switch action {
+            case .newProject:
+                NewProjectView()
+            case .helpme:
+                NewHelpmeView()
             }
         }
     }

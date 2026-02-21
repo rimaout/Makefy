@@ -12,6 +12,7 @@ struct HomeScreen: View {
     @State private var selectedProject: Project?
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
+    @State private var activeNewPostAction: ActiveNewPostAction?
         
     // MARK: - Initialization
     init() {
@@ -49,13 +50,7 @@ struct HomeScreen: View {
                     
                     ToolbarSpacer()
                     
-                    ToolbarItem {
-                        Button {
-                            // todo: open post selection
-                        } label: {
-                            Image(systemName: "plus")
-                        }
-                    }
+                    ToolbarNewPostMenu(activeAction: $activeNewPostAction)
                 }
             }
             .blur(radius: isShowingPolaroid ? 10 : 0)
@@ -74,6 +69,16 @@ struct HomeScreen: View {
                 )
                 .transition(.scale(scale: 0.8).combined(with: .opacity))
                 .zIndex(1) // Ensures it stays on top during animation
+            }
+        }
+        
+        // MARK: - Full screen cover for New Pots Action
+        .fullScreenCover(item: $activeNewPostAction) { action in
+            switch action {
+            case .newProject:
+                NewProjectView()
+            case .helpme:
+                NewHelpmeView()
             }
         }
     }

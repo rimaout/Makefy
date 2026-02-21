@@ -76,7 +76,7 @@ struct HelpmeBadge: View {
             .onTapGesture {
                 showHelpInfo = true
             }
-            .alert("Reuse Help", isPresented: $showHelpInfo) {
+            .alert("Helpme Reuse", isPresented: $showHelpInfo) {
                 Button("Got it", role: .cancel) { }
             } message: {
                 Text(HelpmeBadge.helpInfoText)
