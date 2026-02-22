@@ -34,7 +34,7 @@ fileprivate struct ProjectPolaroidView: View {
             
             VStack(alignment: .leading, spacing: 10) {
                 
-                ProjectImageCarousel(images: project.imagesNames)
+                ProjectImageCarousel(project: project)
                 
                 HStack {
                     ProfileImage(imageName: project.user.imageName)
@@ -119,15 +119,34 @@ struct ExpandButton: View {
 }
 
 private struct ProjectImageCarousel: View {
-    let images: [String]
+    let project: Project
     
     var body: some View {
         TabView {
-            ForEach(images, id: \.self) { imageName in
-                Image(imageName)
+            // Check if we have real uploaded images first
+            if let realImages = project.userUploadedImages, !realImages.isEmpty {
+                ForEach(0..<realImages.count, id: \.self) { index in
+                    Image(uiImage: realImages[index])
+                        .resizable()
+                        .scaledToFill()
+                        .clipped()
+                }
+            }
+            // Otherwise, fall back to the mock asset strings
+            else if !project.imagesNames.isEmpty {
+                ForEach(project.imagesNames, id: \.self) { imageName in
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFill()
+                        .clipped()
+                }
+            }
+            // Safety fallback
+            else {
+                Image(systemName: "photo.fill")
                     .resizable()
-                    .scaledToFill()
-                    .clipped()
+                    .scaledToFit()
+                    .foregroundColor(.gray)
             }
         }
         .tabViewStyle(.page)

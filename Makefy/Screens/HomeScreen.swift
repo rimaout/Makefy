@@ -8,6 +8,8 @@ private enum HomeCategory: String, CaseIterable, Identifiable {
 }
 
 struct HomeScreen: View {
+    @EnvironmentObject var projectsDB: ProjectMockDB
+    
     @State private var selectedCategory: HomeCategory = .explore
     @State private var selectedProject: Project?
     @State private var isShowingPolaroid = false
@@ -28,12 +30,25 @@ struct HomeScreen: View {
             // LAYER 1 (GRID)
             NavigationStack(path: $path) {
                 ScrollView() {
-                    ProjectGridView(
-                        projectList: ProjectMockData.projects,
-                        selectedProject: $selectedProject,
-                        isShowingPolaroid: $isShowingPolaroid,
-                        path: $path
-                    )
+                    // Explore Feed
+                    if selectedCategory == .explore {
+                        ProjectGridView(
+                            projectList: projectsDB.getExplorePosts(user: UsersMockData.loggedUser),
+                            selectedProject: $selectedProject,
+                            isShowingPolaroid: $isShowingPolaroid,
+                            path: $path
+                        )
+                    }
+                    
+                    // Friends Feed
+                    else {
+                        ProjectGridView(
+                            projectList: projectsDB.getFriendsPosts(user: UsersMockData.loggedUser),
+                            selectedProject: $selectedProject,
+                            isShowingPolaroid: $isShowingPolaroid,
+                            path: $path
+                        )
+                    }
                 }
                 .navigationTitle("Home")
                 .toolbarTitleDisplayMode(.inlineLarge)
@@ -76,9 +91,11 @@ struct HomeScreen: View {
         .fullScreenCover(item: $activeNewPostAction) { action in
             switch action {
             case .project:
-                NewProjectView()
+                NewProjectView(activeUser: UsersMockData.loggedUser)
+                    .environmentObject(projectsDB)
             case .helpme:
                 NewHelpmeView()
+                    .environmentObject(projectsDB)
             }
         }
     }

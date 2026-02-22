@@ -42,10 +42,20 @@ fileprivate struct ProjectGridCell: View {
     // Constants
     let cardRadius: CGFloat = 22
     
+    private var projectImage: Image {
+        if let realImages = project.userUploadedImages, !realImages.isEmpty {
+            return Image(uiImage: realImages[0])
+        } else if !project.imagesNames.isEmpty {
+            return Image(project.imagesNames[0])
+        } else {
+            return Image(systemName: "photo.fill")
+        }
+    }
+    
     var body: some View {
         ZStack(alignment: .topTrailing) {
             
-            Image(project.imagesNames[0])
+            projectImage
                 .resizable()
                 .scaledToFill()
                 .frame(minWidth: 0, maxWidth: .infinity)
@@ -59,7 +69,6 @@ fileprivate struct ProjectGridCell: View {
         .containerShape(.rect(cornerRadius: cardRadius, style: .continuous))
     }
 }
-
 fileprivate struct PressableProjectGridCell: View {
     let project: Project
     let onTap: () -> Void       // Action for short tap

@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct BuildsSearch: View {
+    @EnvironmentObject var projectsDB: ProjectMockDB
     @Binding var searchText: String
     @Binding var path: NavigationPath
 
@@ -12,10 +13,8 @@ struct BuildsSearch: View {
         self._path = path
     }
     
-    private var projectList: [Project] = ProjectMockData.projects
-    
     var filteredProjects: [Project] {
-        let filtered = searchText.isEmpty ? projectList : projectList.filter { project in
+        let filtered = searchText.isEmpty ? projectsDB.projectsList : projectsDB.projectsList.filter { project in
             project.title.localizedCaseInsensitiveContains(searchText) && !project.isHelp
         }
         return filtered.sorted { $0.title < $1.title }

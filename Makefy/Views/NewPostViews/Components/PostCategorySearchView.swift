@@ -2,23 +2,25 @@ import SwiftUI
 
 // MARK: - Object Search View
 struct ObjectSearchView: View {
+    @EnvironmentObject var projectsDB: ProjectMockDB
     @Environment(\.dismiss) var dismiss
-    @Binding var builtObject: String
     
+    @Binding var builtObject: String
+
     @State private var searchText: String = ""
     
     var filteredObjects: [String] {
-        ProjectMockData.builtObjecteDB.filter { $0.localizedCaseInsensitiveContains(searchText) }
+        ProjectMockDB.objectesList.filter { $0.localizedCaseInsensitiveContains(searchText) }
     }
     
     // Checks if the exact word the user typed already exists in the list
     var exactMatchExists: Bool {
-        ProjectMockData.builtObjecteDB.contains { $0.caseInsensitiveCompare(searchText) == .orderedSame }
+        ProjectMockDB.objectesList.contains { $0.caseInsensitiveCompare(searchText) == .orderedSame }
     }
     
     var body: some View {
         VStack {
-            // SCENARIO 1: The search bar is empty (Show instructions)
+            //MARK: EMPTY STATE - The search bar is empty (Show instructions)
             if searchText.isEmpty {
                 VStack(spacing: 16) {
                     Image(systemName: "magnifyingglass")
@@ -37,9 +39,9 @@ struct ObjectSearchView: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 
             } else {
-                // SCENARIO 2: The user is typing
+                // MARK: SEARCH STATE - The user is typing
                 List {
-                    // If what they typed isn't an exact match in the database, let them add it!
+                    // If what they typed isn't an exact match in the database, let them add it
                     if !exactMatchExists {
                         Button {
                             builtObject = searchText.trimmingCharacters(in: .whitespacesAndNewlines)

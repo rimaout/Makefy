@@ -16,7 +16,7 @@ struct ProjectDetailView: View {
                 VStack(spacing: 20) {
                     // - IMAGE CAROUSEL
                     ZStack(alignment: .bottomLeading) {
-                        ProjectImageCarousel(images: project.imagesNames)
+                        ProjectImageCarousel(project: project)
                         
                         LikeButton(likeCount: isLiked ? project.likeCount+1 : project.likeCount, isLiked: $isLiked)
                             .padding(14)
@@ -125,16 +125,37 @@ struct ProjectDetailView: View {
 }
 
 // MARK: - Helper Views
+
 private struct ProjectImageCarousel: View {
-    let images: [String]
+    // 1. Accept the whole project instead of just the string array
+    let project: Project
     
     var body: some View {
         TabView {
-            ForEach(images, id: \.self) { imageName in
-                Image(imageName)
+            // Check for real UIImages first
+            if let realImages = project.userUploadedImages, !realImages.isEmpty {
+                ForEach(0..<realImages.count, id: \.self) { index in
+                    Image(uiImage: realImages[index])
+                        .resizable()
+                        .scaledToFill()
+                        .clipped()
+                }
+            }
+            // Fall back to mock strings
+            else if !project.imagesNames.isEmpty {
+                ForEach(project.imagesNames, id: \.self) { imageName in
+                    Image(imageName)
+                        .resizable()
+                        .scaledToFill()
+                        .clipped()
+                }
+            }
+            // Safety fallback
+            else {
+                Image(systemName: "photo.fill")
                     .resizable()
-                    .scaledToFill()
-                    .clipped()
+                    .scaledToFit()
+                    .foregroundColor(.gray)
             }
         }
         .tabViewStyle(.page)
@@ -172,11 +193,5 @@ struct FlowLayout: View {
                     .cornerRadius(8)
             }
         }
-    }
-}
-
-#Preview {
-    NavigationStack {
-        ProjectDetailView(project: ProjectMockData.sampleProject)
     }
 }

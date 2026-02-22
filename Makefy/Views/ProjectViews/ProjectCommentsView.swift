@@ -125,7 +125,3 @@ struct ProjectCommentsView: View {
         .animation(.easeOut(duration: 0.25), value: isInputFocused)
     }
 }
-
-#Preview {
-    ProjectCommentsView(project: ProjectMockData.sampleProject)
-}

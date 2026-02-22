@@ -2,18 +2,21 @@ import SwiftUI
 import PhotosUI
 
 struct NewProjectView: View {
+    let activeUser: User
+    @EnvironmentObject var projectsDB: ProjectMockDB
     @Environment(\.dismiss) var dismiss
     
     // MARK: - Form State
-    @State private var title: String = ""
+    @State private var titleText: String = ""
     @State private var descriptionText: String = ""
     @State private var builtObject: String = ""
     @State private var reusedMaterials: [String] = []
     @State private var usedTools: [String] = []
     
     // MARK: - Photo State
-    @State private var selectedPhotoItems: [PhotosPickerItem] = []
-    @State private var selectedImages: [Image] = []
+    @State private var selectedPhotoItems: [PhotosPickerItem] = [] // We use these to asynchronously download the actual heavy image data.
+    @State private var selectedImages: [Image] = []                // We use these to display the photos on the screen with modifiers like .resizable().
+    @State private var selectedUIImages: [UIImage] = []            // We need this format to actually save the images to our database or server.
     
     let titleLimit = 16
     let descriptionLimit = 2000
@@ -23,13 +26,17 @@ struct NewProjectView: View {
             Form {
                 // MARK: - Photo Section
                 Section {
-                    CoverPhotoSelectorSection(selectedPhotoItems: $selectedPhotoItems, selectedImages: $selectedImages)
+                    CoverPhotoSelectorSection(
+                        selectedPhotoItems: $selectedPhotoItems,
+                        selectedImages: $selectedImages,
+                        selectedUIImages: $selectedUIImages // Pass the binding here!
+                    )
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
                 
                 // MARK: - Title Section
-                TitleInputSection(title: $title, limit: titleLimit)
+                TitleInputSection(title: $titleText, limit: titleLimit)
                 
                 // MARK: - Description Section
                 DescriptionInputSection(descriptionText: $descriptionText, limit: descriptionLimit)
@@ -44,8 +51,12 @@ struct NewProjectView: View {
                 ToolsInputSection(tools: $usedTools)
                 
             }
+            
+            // MARK: Page Title
             .navigationTitle("New Project")
             .navigationBarTitleDisplayMode(.inline)
+            
+            // MARK: Control Buttons
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
@@ -53,14 +64,24 @@ struct NewProjectView: View {
                 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Post") {
-                        // TODO: Save logic here
-                        dismiss()
+                        
+                        projectsDB.addProject(
+                            user: activeUser,
+                            title: titleText,
+                            builtObject: builtObject,
+                            images: selectedUIImages,
+                            reuseList: reusedMaterials,
+                            toolList: usedTools,
+                            description: descriptionText
+                        )
+                        
+                        dismiss() // Close the sheet
                     }
                     .fontWeight(.bold)
                     .disabled(
                         selectedImages.isEmpty  ||   // Must have at least one photo
                         descriptionText.isEmpty ||   // Must tell the story
-                        title.isEmpty           ||   // Must have a title
+                        titleText.isEmpty       ||   // Must have a title
                         builtObject.isEmpty     ||   // Must select what they built
                         reusedMaterials.isEmpty      // Must tag at least one reused material
                     )

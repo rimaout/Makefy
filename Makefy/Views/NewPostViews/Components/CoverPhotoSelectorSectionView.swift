@@ -4,6 +4,7 @@ import PhotosUI
 struct CoverPhotoSelectorSection: View {
     @Binding var selectedPhotoItems: [PhotosPickerItem]
     @Binding var selectedImages: [Image]
+    @Binding var selectedUIImages: [UIImage]
     
     @State private var showCoverInfoAlert: Bool = false
     
@@ -102,14 +103,20 @@ struct CoverPhotoSelectorSection: View {
         .onChange(of: selectedPhotoItems) { oldItems, newItems in
             Task {
                 var loadedImages: [Image] = []
+                var loadedUIImages: [UIImage] = []
+                
                 for item in newItems {
                     if let data = try? await item.loadTransferable(type: Data.self),
                        let uiImage = UIImage(data: data) {
-                        loadedImages.append(Image(uiImage: uiImage))
+                        
+                        loadedImages.append(Image(uiImage: uiImage)) // For the screen
+                        loadedUIImages.append(uiImage)               // For the database
                     }
                 }
+                
                 await MainActor.run {
                     selectedImages = loadedImages
+                    selectedUIImages = loadedUIImages
                 }
             }
         }

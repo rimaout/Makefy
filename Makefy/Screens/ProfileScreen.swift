@@ -1,6 +1,7 @@
 import SwiftUI
 
 struct ProfileScreen: View {
+    @EnvironmentObject var projectsDB: ProjectMockDB
     @State private var loggedUser: User = UsersMockData.loggedUser
     
     @State private var selectedProject: Project?
@@ -8,8 +9,6 @@ struct ProfileScreen: View {
     @State private var path = NavigationPath()
     @State private var activeNewPostAction: PostType?
     
-    private var userProjects: [Project] = ProjectMockData.projects
-    private var userHelpmes:  [Project] = ProjectMockData.projects
     
     var body: some View {
         ZStack {
@@ -29,10 +28,10 @@ struct ProfileScreen: View {
                     
                 } pages: {
                     
-                    ProjectGridView(projectList: userProjects, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                    ProjectGridView(projectList: projectsDB.getUserProjects(user: loggedUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                         .padding(.top, 7)
                     
-                    ProjectGridView(projectList: userHelpmes, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                    ProjectGridView(projectList: projectsDB.getUserHelpmes(user: loggedUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                         .padding(.top, 7)
                     
                     
@@ -71,9 +70,11 @@ struct ProfileScreen: View {
         .fullScreenCover(item: $activeNewPostAction) { action in
             switch action {
             case .project:
-                NewProjectView()
+                NewProjectView(activeUser: UsersMockData.loggedUser)
+                    .environmentObject(projectsDB)
             case .helpme:
                 NewHelpmeView()
+                    .environmentObject(projectsDB)
             }
         }
     }
