@@ -1,43 +1,40 @@
 import SwiftUI
 import PhotosUI
 
-// MARK: - Main View
 struct NewProjectView: View {
     @Environment(\.dismiss) var dismiss
     
+    // MARK: - Form State
     @State private var title: String = ""
     @State private var descriptionText: String = ""
     
+    // MARK: - Photo State
     @State private var selectedPhotoItems: [PhotosPickerItem] = []
     @State private var selectedImages: [Image] = []
     
+    let titleLimit = 16
+    let descriptionLimit = 2000
+    
     var body: some View {
         NavigationStack {
-            ScrollView {
-                VStack(spacing: 24) {
-                    
-                    // - Photo Section
-                    CoverPhotoPickerSection(
+            Form {
+                
+                // MARK: - Photo Section
+                Section {
+                    CoverPhotoSelectorSection(
                         selectedPhotoItems: $selectedPhotoItems,
                         selectedImages: $selectedImages
                     )
-                    
-                    // - Title Input
-                    TextField("Project Title", text: $title)
-                        .font(.title2.bold())
-                        .padding()
-                        .background(Color(UIColor.secondarySystemBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    
-                    // - Description Input (Auto-expanding)
-                    TextField("Write a description...", text: $descriptionText, axis: .vertical)
-                        .lineLimit(5...15)
-                        .padding()
-                        .background(Color(UIColor.secondarySystemBackground))
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                    
                 }
-                .padding()
+                .listRowBackground(Color.clear)
+                .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
+                
+                // MARK: - Title Section
+                TitleInputSection(title: $title, limit: titleLimit)
+                
+                // MARK: - Description Section
+                DescriptionInputSection(descriptionText: $descriptionText, limit: descriptionLimit)
+                
             }
             .navigationTitle("New Project")
             .navigationBarTitleDisplayMode(.inline)
@@ -58,143 +55,89 @@ struct NewProjectView: View {
         }
     }
 }
-
-// MARK: - Extracted Image Picker Section
-struct CoverPhotoPickerSection: View {
-    @Binding var selectedPhotoItems: [PhotosPickerItem]
-    @Binding var selectedImages: [Image]
+// MARK: - Title Input Section
+struct TitleInputSection: View {
+    @Binding var title: String
+    let limit: Int
     
-    @State private var showCoverInfoAlert: Bool = false
+    @State private var showInfoAlert: Bool = false
     
     var body: some View {
-        Group {
-            if selectedImages.isEmpty {
-                //MARK: Empty State: Big Placeholder
-                PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(Color(UIColor.secondarySystemBackground))
-                        .frame(height: 250)
-                        .overlay {
-                            VStack(spacing: 12) {
-                                Image(systemName: "photo.on.rectangle.angled")
-                                    .font(.system(size: 32))
-                                Text("Add Cover Photos")
-                                    .font(.headline)
-                            }
-                            .foregroundStyle(.secondary)
-                        }
-                }
-            } else {
-                //MARK: Populated State: Persistent Header + Images
-                VStack(alignment: .leading, spacing: 12) {
-                    
-                    // Persistent Header
-                    HStack {
-                        Text("Cover Photos")
-                            .font(.headline)
-                            .foregroundStyle(.secondary)
-                        
-                        Spacer()
-                        
-                        // Add/Edit button
-                        PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
-                            HStack(spacing: 4) {
-                                Image(systemName: "photo.badge.plus")
-                                Text("Add / Edit")
-                            }
-                            .font(.subheadline.weight(.semibold))
-                            .foregroundColor(.accentColor)
+        Section {
+            HStack {
+                TextField("e.g., Plant Pot", text: $title)
+                    .font(.body)
+                    .onChange(of: title) { oldTitle, newTitle in
+                        if newTitle.count > limit {
+                            title = String(newTitle.prefix(limit))
                         }
                     }
-                    
-                    if selectedImages.count == 1 {
-                        // SINGLE IMAGE LAYOUT
-                        selectedImages[0]
-                            .resizable()
-                            .scaledToFill()
-                            .frame(maxWidth: .infinity)
-                            .frame(height: 250)
-                            .clipShape(RoundedRectangle(cornerRadius: 16))
-                            .clipped()
-                            .overlay(alignment: .topLeading) {
-                                coverBadgeButton()
-                            }
-                    } else {
-                        // MULTIPLE IMAGES LAYOUT
-                        ScrollView(.horizontal, showsIndicators: false) {
-                            HStack(spacing: 16) {
-                                ForEach(0..<selectedImages.count, id: \.self) { index in
-                                    selectedImages[index]
-                                        .resizable()
-                                        .scaledToFill()
-                                        .frame(width: 250, height: 250)
-                                        .clipShape(RoundedRectangle(cornerRadius: 16))
-                                        .clipped()
-                                        
-                                        // Number Badge
-                                        .overlay(alignment: .topTrailing) {
-                                            Text("\(index + 1)")
-                                                .font(.subheadline.bold())
-                                                .foregroundStyle(.primary)
-                                                .frame(width: 28, height: 28)
-                                                .glassEffect(.regular)
-                                                .clipShape(Circle())
-                                                .padding(12)
-                                        }
-                                        
-                                        // Project Cover Badge
-                                        .overlay(alignment: .topLeading) {
-                                            if index == 0 {
-                                                coverBadgeButton()
-                                            }
-                                        }
-                                }
-                            }
-                        }
-                    }
+                
+                Button {
+                    showInfoAlert = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.secondary)
                 }
+                .buttonStyle(.plain)
+            }
+        } header: {
+            Text("Project Title")
+        } footer: {
+            HStack {
+                Spacer()
+                Text("\(title.count)/\(limit)")
+                    .foregroundColor(title.count == limit ? .red : .secondary)
             }
         }
-        .onChange(of: selectedPhotoItems) { oldItems, newItems in
-            Task {
-                var loadedImages: [Image] = []
-                for item in newItems {
-                    if let data = try? await item.loadTransferable(type: Data.self),
-                       let uiImage = UIImage(data: data) {
-                        loadedImages.append(Image(uiImage: uiImage))
-                    }
-                }
-                await MainActor.run {
-                    selectedImages = loadedImages
-                }
-            }
-        }
-        .alert("Project Cover", isPresented: $showCoverInfoAlert) {
-            Button("Got It") { }
+        .alert("Project Title", isPresented: $showInfoAlert) {
+            Button("Got It", role: .cancel) { }
         } message: {
-            Text("This is the image shown in the project preview. It should show the result of your project.")
+            Text("A title should be the name of the object you have created. For example, if you have created a plant pot, you should write Pot or Vase.")
         }
-    }
-    
-    // Extracted Helper
-    @ViewBuilder
-    private func coverBadgeButton() -> some View {
-        Button {
-            showCoverInfoAlert = true
-        } label: {
-            Text("Project Cover")
-                .font(.caption.bold())
-                .foregroundStyle(.primary)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .glassEffect(.regular.interactive())
-                .clipShape(Capsule())
-                .padding(12)
-        }
-        .buttonStyle(.plain)
     }
 }
 
-#Preview {
-    NewProjectView()
+// MARK: - Description Input Section
+struct DescriptionInputSection: View {
+    @Binding var descriptionText: String
+    let limit: Int
+    
+    @State private var showInfoAlert: Bool = false
+    
+    var body: some View {
+        Section {
+            HStack(alignment: .top) {
+                TextField("Explain what you made, the materials you reused, and the tools you needed...", text: $descriptionText, axis: .vertical)
+                    .lineLimit(5...15)
+                    .onChange(of: descriptionText) { oldDesc, newDesc in
+                        if newDesc.count > limit {
+                            descriptionText = String(newDesc.prefix(limit))
+                        }
+                    }
+                
+                Button {
+                    showInfoAlert = true
+                } label: {
+                    Image(systemName: "info.circle")
+                        .foregroundStyle(.secondary)
+                        .padding(.top, 1)
+                }
+                .buttonStyle(.plain)
+            }
+        } header: {
+            Text("Project Details")
+        } footer: {
+            HStack {
+                Spacer()
+                Text("\(descriptionText.count)/\(limit)")
+                    .foregroundColor(descriptionText.count == limit ? .red : .secondary)
+            }
+        }
+        .alert("Project Description", isPresented: $showInfoAlert) {
+            Button("Got It", role: .cancel) { }
+        } message: {
+            Text("Here you should describe what you have created and how you reused the object to create this. If you have used particular tools, please mention them.")
+        }
+    }
 }

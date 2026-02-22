@@ -6,7 +6,7 @@ struct ProfileScreen: View {
     @State private var selectedProject: Project?
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
-    @State private var activeNewPostAction: ActiveNewPostAction?
+    @State private var activeNewPostAction: PostType?
     
     private var userProjects: [Project] = ProjectMockData.projects
     private var userHelpmes:  [Project] = ProjectMockData.projects
@@ -70,7 +70,7 @@ struct ProfileScreen: View {
         // MARK: - Full screen cover for New Pots Action
         .fullScreenCover(item: $activeNewPostAction) { action in
             switch action {
-            case .newProject:
+            case .project:
                 NewProjectView()
             case .helpme:
                 NewHelpmeView()

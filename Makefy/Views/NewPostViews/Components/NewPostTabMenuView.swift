@@ -1,20 +1,19 @@
 import SwiftUI
 
-enum ActiveNewPostAction: String, Identifiable {
-    case newProject
+enum PostType: String, Identifiable {
+    case project
     case helpme
     
     var id: String { self.rawValue }
 }
-
 struct ToolbarNewPostMenu: ToolbarContent {
-    @Binding var activeAction: ActiveNewPostAction?
+    @Binding var activeAction: PostType?
     
     var body: some ToolbarContent {
         ToolbarItem(placement: .topBarTrailing) {
             Menu {
                 Button(action: {
-                    activeAction = .newProject
+                    activeAction = .project
                 }) {
                     Label("Post a new Project", systemImage: "hammer")
                 }
