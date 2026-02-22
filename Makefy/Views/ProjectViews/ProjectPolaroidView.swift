@@ -2,7 +2,7 @@ import SwiftUI
 
 
 struct ProjectPolaroidLayer: View {
-    let project: Project?
+    let project: ProjectModel?
     @Binding var isShowingPolaroid: Bool
     var onExpandAction: () -> Void
     
@@ -20,7 +20,7 @@ struct ProjectPolaroidLayer: View {
 }
 
 fileprivate struct ProjectPolaroidView: View {
-    let project: Project
+    let project: ProjectModel
     @Binding var isShowingPolaroid: Bool
     var onExpand: () -> Void
         
@@ -103,7 +103,7 @@ struct ProfileImage: View {
 }
 
 struct ExpandButton: View {
-    let project: Project
+    let project: ProjectModel
     var action: () -> Void
     
     var body: some View {
@@ -119,7 +119,7 @@ struct ExpandButton: View {
 }
 
 private struct ProjectImageCarousel: View {
-    let project: Project
+    let project: ProjectModel
     
     var body: some View {
         TabView {

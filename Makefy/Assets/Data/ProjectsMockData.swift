@@ -1,115 +1,15 @@
-import SwiftUI
-internal import Combine
+import Foundation
 
-//MARK: --- Data Model
-struct Project: Hashable, Identifiable {
-    
-    let id: Int
-    let user: User
-    let title: String
-    let builtObject: String?
-    let imagesNames: [String]
-    let isHelp: Bool
-    let likeCount: Int
-    let description: String
-    let reuseList: [String]
-    let toolList: [String]
-    
-    var userUploadedImages: [UIImage]? = nil // an optional array to hold real photo data (not for mock projects)
-    
-    var comments: [CommentData]
-    
-    var sortedComments: [CommentData] {
-        // Get a set of all the names of users who have ALREADY commented
-        let existingCommentAuthorNames = Set(comments.map { $0.autor.name })
+struct ProjectMockData {
         
-        let validGeneralComments = CommentsMockData.sampleComments.filter { mockComment in
-            // Check that the mock comment author is NOT the project creator
-            let isNotProjectAuthor = mockComment.autor.name != self.user.name
-            
-            // Check that the mock comment author HAS NOT already commented
-            let hasNotCommentedYet = !existingCommentAuthorNames.contains(mockComment.autor.name)
-            
-            // Keep the mock comment only if both conditions are true
-            return isNotProjectAuthor && hasNotCommentedYet
-        }
-        
-        let selected = validGeneralComments + comments
-        
-        return selected.sorted { $0.age_in_minutes < $1.age_in_minutes }
-    }
-}
-
-
-//MARK: --- Mock Data
-
-class ProjectMockDB: ObservableObject {
-        
-    // MARK: --- Data Fetching Methods
-    func getUserProjects(user: User) -> [Project] {
-        return projectsList.filter { $0.user == user && !$0.isHelp }
-    }
-
-    func getUserHelpmes(user: User) -> [Project] {
-        return projectsList.filter { $0.user == user && $0.isHelp }
-    }
-
-    func getExplorePosts(user: User) -> [Project] {
-        // Exclude the active user's posts
-        return projectsList.filter { $0.user != user }
-    }
-    
-    func getFriendsPosts(user: User) -> [Project] {
-        return projectsList.filter { user.friends.contains($0.user) }
-    }
-    
-    // MARK: --- Data Add Methods
-    func addProject(user: User, title: String, builtObject: String, images: [UIImage], reuseList: [String], toolList: [String], description: String) {
-        let newProject = Project(
-            id: projectsList.count + 1,
-            user: user,
-            title: title,
-            builtObject: builtObject,
-            imagesNames: [],
-            isHelp: false,
-            likeCount: 0,
-            description: description,
-            reuseList: reuseList,
-            toolList: toolList,
-            userUploadedImages: images,
-            comments: []
-        )
-            
-        projectsList.insert(newProject, at: 0)
-    }
-    
-    func addHelpme(user: User, title: String, imagesNames: [String], description: String) {
-        let newHelpme = Project(
-            id: projectsList.count + 1,
-            user: user,
-            title: title,
-            builtObject: "",
-            imagesNames: imagesNames,
-            isHelp: true,
-            likeCount: 0,
-            description: description,
-            reuseList: [],
-            toolList: [],
-            comments: []
-        )
-            
-        projectsList.insert(newHelpme, at: 0)
-    }
-    
-    // MARK: --- DATA
-    static let objectesList = [
+    static let objectesMockList = [
         "Planter & Garden", "Furniture", "Storage & Organization",
         "Home Decor", "Clothing & Accessories", "Electronics",
         "Kitchenware", "Toys", "Lighting", "Art"
     ]
     
-    @Published var projectsList: [Project] = [
-        Project(
+    static let projectsMockList: [ProjectModel] = [
+        ProjectModel(
             id: 1,
             user: UsersMockData.rima,
             title: "Tazza Vaso",
@@ -121,7 +21,7 @@ class ProjectMockDB: ObservableObject {
             reuseList: [ "Tazza", "Pianta", "Terra"],
             toolList: [ "Trapano"],
             comments: [
-               CommentData(
+               CommentModel(
                    autor: UsersMockData.chiaredaze,
                    age_in_minutes: 20,
                    text: "Molto figo, grazie per i conisgli nella descrizione, mi hanno regalato da poco una pianta grassa penso proprio che ci proverò anche io."
@@ -130,7 +30,7 @@ class ProjectMockDB: ObservableObject {
             ]
         ),
 
-        Project(
+        ProjectModel(
             id: 2,
             user: UsersMockData.brolore,
             title: "Bottiglia Vino",
@@ -144,7 +44,7 @@ class ProjectMockDB: ObservableObject {
             comments: []
         ),
             
-        Project(
+        ProjectModel(
             id: 3,
             user: UsersMockData.rima,
             title: "Tazza Vaso",
@@ -158,7 +58,7 @@ class ProjectMockDB: ObservableObject {
             comments: []
         ),
 
-        Project(
+        ProjectModel(
             id: 4,
             user: UsersMockData.brolore,
             title: "Bottiglia Vino",
@@ -172,7 +72,7 @@ class ProjectMockDB: ObservableObject {
             comments: []
         ),
         
-        Project(
+        ProjectModel(
             id: 5,
             user: UsersMockData.rima,
             title: "Tazza Vaso",
@@ -186,7 +86,7 @@ class ProjectMockDB: ObservableObject {
             comments: []
         ),
 
-        Project(
+        ProjectModel(
             id: 6,
             user: UsersMockData.brolore,
             title: "Bottiglia Vino",

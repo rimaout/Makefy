@@ -1,11 +1,11 @@
 import SwiftUI
 
 struct BuildsSearch: View {
-    @EnvironmentObject var projectsDB: ProjectMockDB
+    @EnvironmentObject var dataBaseManager: DataBaseManager
     @Binding var searchText: String
     @Binding var path: NavigationPath
 
-    @State private var selectedProject: Project?
+    @State private var selectedProject: ProjectModel?
     @State private var isShowingPolaroid = false
     
     init(searchText: Binding<String>, path: Binding<NavigationPath>) {
@@ -13,8 +13,8 @@ struct BuildsSearch: View {
         self._path = path
     }
     
-    var filteredProjects: [Project] {
-        let filtered = searchText.isEmpty ? projectsDB.projectsList : projectsDB.projectsList.filter { project in
+    var filteredProjects: [ProjectModel] {
+        let filtered = searchText.isEmpty ? dataBaseManager.projectsList : dataBaseManager.projectsList.filter { project in
             project.title.localizedCaseInsensitiveContains(searchText) && !project.isHelp
         }
         return filtered.sorted { $0.title < $1.title }
@@ -33,7 +33,7 @@ struct BuildsSearch: View {
                         isShowingPolaroid: $isShowingPolaroid,
                         path: $path
                     )
-                    .navigationDestination(for: Project.self) { project in
+                    .navigationDestination(for: ProjectModel.self) { project in
                         ProjectDetailView(project: project)
                     }
                 }

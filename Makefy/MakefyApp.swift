@@ -2,12 +2,14 @@ import SwiftUI
 
 @main
 struct MakefyApp: App {
-    @StateObject var projectsDB = ProjectMockDB()
+    @StateObject var dataBaseManager = DataBaseManager()
+    @StateObject private var userManager = UserManager()
     
     var body: some Scene {
         WindowGroup {
             TabScreen()
-                .environmentObject(projectsDB)
+                .environmentObject(dataBaseManager)
+                .environmentObject(userManager)
         }
     }
 }

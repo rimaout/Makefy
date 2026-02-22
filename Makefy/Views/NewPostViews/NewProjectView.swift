@@ -2,8 +2,8 @@ import SwiftUI
 import PhotosUI
 
 struct NewProjectView: View {
-    let activeUser: User
-    @EnvironmentObject var projectsDB: ProjectMockDB
+    @EnvironmentObject var dataBaseManager: DataBaseManager
+    @EnvironmentObject var userManager: UserManager
     @Environment(\.dismiss) var dismiss
     
     // MARK: - Form State
@@ -49,7 +49,6 @@ struct NewProjectView: View {
                 
                 // MARK: - Tools Section
                 ToolsInputSection(tools: $usedTools)
-                
             }
             
             // MARK: Page Title
@@ -64,9 +63,8 @@ struct NewProjectView: View {
                 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Post") {
-                        
-                        projectsDB.addProject(
-                            user: activeUser,
+                        dataBaseManager.addProject(
+                            user: userManager.activeUser,
                             title: titleText,
                             builtObject: builtObject,
                             images: selectedUIImages,
@@ -92,7 +90,7 @@ struct NewProjectView: View {
 }
 
 // MARK: - Title Input Section
-struct TitleInputSection: View {
+fileprivate struct TitleInputSection: View {
     @Binding var title: String
     let limit: Int
     
@@ -118,7 +116,7 @@ struct TitleInputSection: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Project Title")
+            Text("Title")
         } footer: {
             HStack {
                 Spacer()
@@ -135,7 +133,7 @@ struct TitleInputSection: View {
 }
 
 // MARK: - Description Input Section
-struct DescriptionInputSection: View {
+fileprivate struct DescriptionInputSection: View {
     @Binding var descriptionText: String
     let limit: Int
     
@@ -162,7 +160,7 @@ struct DescriptionInputSection: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Project Description")
+            Text("Description")
         } footer: {
             HStack {
                 Spacer()
@@ -179,7 +177,7 @@ struct DescriptionInputSection: View {
 }
 
 // MARK: - Object Built Section
-struct ObjectBuiltSection: View {
+fileprivate struct ObjectBuiltSection: View {
     @Binding var builtObject: String
     
     var body: some View {
@@ -201,7 +199,7 @@ struct ObjectBuiltSection: View {
 }
 
 // MARK: - Materials Tag Input Section
-struct MaterialsInputSection: View {
+fileprivate struct MaterialsInputSection: View {
 
     @Binding var materials: [String]
     @State private var newMaterial: String = ""
@@ -291,7 +289,7 @@ struct MaterialsInputSection: View {
 }
 
 // MARK: - Tools Tag Input Section
-struct ToolsInputSection: View {
+fileprivate struct ToolsInputSection: View {
     @Binding var tools: [String]
     
     @State private var newTool: String = ""

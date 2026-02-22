@@ -1,6 +1,5 @@
 import SwiftUI
 
-
 struct UsersSearch: View {
     @Binding var searchText: String
     
@@ -8,9 +7,9 @@ struct UsersSearch: View {
         self._searchText = searchText
     }
     
-    private var userList: [User] = UsersMockData.users
+    private var userList: [UserModel] = UsersMockData.users
     
-    var filteredUsers: [User] {
+    var filteredUsers: [UserModel] {
         let filtered = searchText.isEmpty ? userList : userList.filter { user in
             user.name.localizedCaseInsensitiveContains(searchText) ||
             user.username.localizedCaseInsensitiveContains(searchText)
@@ -34,7 +33,7 @@ struct UsersSearch: View {
     }
     
     struct UserListCellView: View {
-        let user: User
+        let user: UserModel
         
         var body: some View {
             HStack(spacing: 12) {

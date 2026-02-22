@@ -3,8 +3,8 @@ import SwiftUI
 struct ProjectGridView: View {
     
     // MARK: - Inputs
-    var projectList: [Project]
-    @Binding var selectedProject: Project?
+    var projectList: [ProjectModel]
+    @Binding var selectedProject: ProjectModel?
     @Binding var isShowingPolaroid: Bool
     @Binding var path: NavigationPath
     
@@ -37,7 +37,7 @@ struct ProjectGridView: View {
 }
 
 fileprivate struct ProjectGridCell: View {
-    var project: Project
+    var project: ProjectModel
     
     // Constants
     let cardRadius: CGFloat = 22
@@ -70,7 +70,7 @@ fileprivate struct ProjectGridCell: View {
     }
 }
 fileprivate struct PressableProjectGridCell: View {
-    let project: Project
+    let project: ProjectModel
     let onTap: () -> Void       // Action for short tap
     let onLongPress: () -> Void // Action for long hold
     

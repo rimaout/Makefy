@@ -1,7 +1,8 @@
 import SwiftUI
 
 struct ProjectCommentsView: View {
-    @State var project: Project
+    @State var project: ProjectModel
+    @EnvironmentObject var userManager: UserManager
     
     @Environment(\.dismiss) var dismiss
     @State private var commentText: String = ""
@@ -76,8 +77,8 @@ struct ProjectCommentsView: View {
             if !commentText.isEmpty {
                 Button {
                     // Create the new comment
-                    let newComment = CommentData(
-                        autor: UsersMockData.loggedUser,
+                    let newComment = CommentModel(
+                        autor: userManager.activeUser,
                         age_in_minutes: 0,
                         text: commentText
                     )

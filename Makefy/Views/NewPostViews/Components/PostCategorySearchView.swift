@@ -2,7 +2,7 @@ import SwiftUI
 
 // MARK: - Object Search View
 struct ObjectSearchView: View {
-    @EnvironmentObject var projectsDB: ProjectMockDB
+    @EnvironmentObject var dataBaseManager: DataBaseManager
     @Environment(\.dismiss) var dismiss
     
     @Binding var builtObject: String
@@ -10,12 +10,12 @@ struct ObjectSearchView: View {
     @State private var searchText: String = ""
     
     var filteredObjects: [String] {
-        ProjectMockDB.objectesList.filter { $0.localizedCaseInsensitiveContains(searchText) }
+        dataBaseManager.objectesList.filter { $0.localizedCaseInsensitiveContains(searchText) }
     }
     
     // Checks if the exact word the user typed already exists in the list
     var exactMatchExists: Bool {
-        ProjectMockDB.objectesList.contains { $0.caseInsensitiveCompare(searchText) == .orderedSame }
+        dataBaseManager.objectesList.contains { $0.caseInsensitiveCompare(searchText) == .orderedSame }
     }
     
     var body: some View {

@@ -1,10 +1,10 @@
 import SwiftUI
 
 struct ProfileScreen: View {
-    @EnvironmentObject var projectsDB: ProjectMockDB
-    @State private var loggedUser: User = UsersMockData.loggedUser
+    @EnvironmentObject var dataBaseManager: DataBaseManager
+    @EnvironmentObject var userManager: UserManager
     
-    @State private var selectedProject: Project?
+    @State private var selectedProject: ProjectModel?
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
     @State private var activeNewPostAction: PostType?
@@ -28,10 +28,10 @@ struct ProfileScreen: View {
                     
                 } pages: {
                     
-                    ProjectGridView(projectList: projectsDB.getUserProjects(user: loggedUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                    ProjectGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                         .padding(.top, 7)
                     
-                    ProjectGridView(projectList: projectsDB.getUserHelpmes(user: loggedUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                    ProjectGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                         .padding(.top, 7)
                     
                     
@@ -44,7 +44,7 @@ struct ProfileScreen: View {
                 .navigationTitle("Profile")
                 .toolbarTitleDisplayMode(.inlineLarge)
                 
-                .navigationDestination(for: Project.self) { project in
+                .navigationDestination(for: ProjectModel.self) { project in
                     ProjectDetailView(project: project)
                 }
             }
@@ -70,11 +70,13 @@ struct ProfileScreen: View {
         .fullScreenCover(item: $activeNewPostAction) { action in
             switch action {
             case .project:
-                NewProjectView(activeUser: UsersMockData.loggedUser)
-                    .environmentObject(projectsDB)
+                NewProjectView()
+                    .environmentObject(dataBaseManager)
+                    .environmentObject(userManager)
             case .helpme:
                 NewHelpmeView()
-                    .environmentObject(projectsDB)
+                    .environmentObject(dataBaseManager)
+                    .environmentObject(userManager)
             }
         }
     }

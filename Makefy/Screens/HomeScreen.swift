@@ -8,10 +8,11 @@ private enum HomeCategory: String, CaseIterable, Identifiable {
 }
 
 struct HomeScreen: View {
-    @EnvironmentObject var projectsDB: ProjectMockDB
+    @EnvironmentObject var projectsDB: DataBaseManager
+    @EnvironmentObject var userManager: UserManager
     
     @State private var selectedCategory: HomeCategory = .explore
-    @State private var selectedProject: Project?
+    @State private var selectedProject: ProjectModel?
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
     @State private var activeNewPostAction: PostType?
@@ -33,7 +34,7 @@ struct HomeScreen: View {
                     // Explore Feed
                     if selectedCategory == .explore {
                         ProjectGridView(
-                            projectList: projectsDB.getExplorePosts(user: UsersMockData.loggedUser),
+                            projectList: projectsDB.getExplorePosts(user: userManager.activeUser),
                             selectedProject: $selectedProject,
                             isShowingPolaroid: $isShowingPolaroid,
                             path: $path
@@ -43,7 +44,7 @@ struct HomeScreen: View {
                     // Friends Feed
                     else {
                         ProjectGridView(
-                            projectList: projectsDB.getFriendsPosts(user: UsersMockData.loggedUser),
+                            projectList: projectsDB.getFriendsPosts(user: userManager.activeUser),
                             selectedProject: $selectedProject,
                             isShowingPolaroid: $isShowingPolaroid,
                             path: $path
@@ -52,7 +53,7 @@ struct HomeScreen: View {
                 }
                 .navigationTitle("Home")
                 .toolbarTitleDisplayMode(.inlineLarge)
-                .navigationDestination(for: Project.self) { project in
+                .navigationDestination(for: ProjectModel.self) { project in
                     ProjectDetailView(project: project)
                 }
                 .toolbar {
@@ -91,11 +92,13 @@ struct HomeScreen: View {
         .fullScreenCover(item: $activeNewPostAction) { action in
             switch action {
             case .project:
-                NewProjectView(activeUser: UsersMockData.loggedUser)
+                NewProjectView()
                     .environmentObject(projectsDB)
+                    .environmentObject(userManager)
             case .helpme:
                 NewHelpmeView()
                     .environmentObject(projectsDB)
+                    .environmentObject(userManager)
             }
         }
     }

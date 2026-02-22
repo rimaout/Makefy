@@ -1,7 +1,10 @@
 import SwiftUI
 
 struct ProjectDetailView: View {
-    let project: Project
+    let project: ProjectModel
+    
+    @EnvironmentObject var userManager: UserManager
+    
     @State private var isLiked = false
     @State private var showCommentsSheet = false
     @State private var showHelpInfo = false
@@ -110,9 +113,11 @@ struct ProjectDetailView: View {
         // Sheets
         .sheet(isPresented: $showCommentsSheet) {
             ProjectCommentsView(project: project)
+                .environmentObject(userManager)
                 .presentationDragIndicator(.visible)              // visible handle on top
                 .presentationDetents([.medium, .large])           // resizable
                 .presentationBackground(Color(.systemBackground)) // fix for glass look when resized
+                
         }
         
         // HelpMe Allert
@@ -128,7 +133,7 @@ struct ProjectDetailView: View {
 
 private struct ProjectImageCarousel: View {
     // 1. Accept the whole project instead of just the string array
-    let project: Project
+    let project: ProjectModel
     
     var body: some View {
         TabView {
