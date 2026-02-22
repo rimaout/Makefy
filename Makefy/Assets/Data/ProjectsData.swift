@@ -1,5 +1,7 @@
 import Foundation
 
+//MARK: Data Model 
+
 struct Project: Hashable, Identifiable {
     
     let id: Int
@@ -36,7 +38,15 @@ struct Project: Hashable, Identifiable {
     }
 }
 
+//MARK: --- Mock Data
+
 struct ProjectMockData {
+    static let builtObjecteDB = [
+        "Planter & Garden", "Furniture", "Storage & Organization",
+        "Home Decor", "Clothing & Accessories", "Electronics",
+        "Kitchenware", "Toys", "Lighting", "Art"
+    ]
+    
     static let sampleProject = Project(
                                  id: 0,
                                  user: UsersMockData.brolore,

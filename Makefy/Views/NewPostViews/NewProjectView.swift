@@ -7,6 +7,9 @@ struct NewProjectView: View {
     // MARK: - Form State
     @State private var title: String = ""
     @State private var descriptionText: String = ""
+    @State private var builtObject: String = ""
+    @State private var reusedMaterials: [String] = []
+    @State private var usedTools: [String] = []
     
     // MARK: - Photo State
     @State private var selectedPhotoItems: [PhotosPickerItem] = []
@@ -18,13 +21,9 @@ struct NewProjectView: View {
     var body: some View {
         NavigationStack {
             Form {
-                
                 // MARK: - Photo Section
                 Section {
-                    CoverPhotoSelectorSection(
-                        selectedPhotoItems: $selectedPhotoItems,
-                        selectedImages: $selectedImages
-                    )
+                    CoverPhotoSelectorSection(selectedPhotoItems: $selectedPhotoItems, selectedImages: $selectedImages)
                 }
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
@@ -34,6 +33,15 @@ struct NewProjectView: View {
                 
                 // MARK: - Description Section
                 DescriptionInputSection(descriptionText: $descriptionText, limit: descriptionLimit)
+                
+                // MARK: - Built Object Section
+                ObjectBuiltSection(builtObject: $builtObject)
+                
+                // MARK: - Materials Section
+                MaterialsInputSection(materials: $reusedMaterials)
+                
+                // MARK: - Tools Section
+                ToolsInputSection(tools: $usedTools)
                 
             }
             .navigationTitle("New Project")
@@ -49,12 +57,19 @@ struct NewProjectView: View {
                         dismiss()
                     }
                     .fontWeight(.bold)
-                    .disabled(title.isEmpty || selectedImages.isEmpty)
+                    .disabled(
+                        selectedImages.isEmpty  ||   // Must have at least one photo
+                        descriptionText.isEmpty ||   // Must tell the story
+                        title.isEmpty           ||   // Must have a title
+                        builtObject.isEmpty     ||   // Must select what they built
+                        reusedMaterials.isEmpty      // Must tag at least one reused material
+                    )
                 }
             }
         }
     }
 }
+
 // MARK: - Title Input Section
 struct TitleInputSection: View {
     @Binding var title: String
@@ -126,7 +141,7 @@ struct DescriptionInputSection: View {
                 .buttonStyle(.plain)
             }
         } header: {
-            Text("Project Details")
+            Text("Project Description")
         } footer: {
             HStack {
                 Spacer()
@@ -138,6 +153,205 @@ struct DescriptionInputSection: View {
             Button("Got It", role: .cancel) { }
         } message: {
             Text("Here you should describe what you have created and how you reused the object to create this. If you have used particular tools, please mention them.")
+        }
+    }
+}
+
+// MARK: - Object Built Section
+struct ObjectBuiltSection: View {
+    @Binding var builtObject: String
+    
+    var body: some View {
+        Section {
+            NavigationLink(destination: ObjectSearchView(builtObject: $builtObject)) {
+                HStack {
+                    Text("What did you build?")
+                    Spacer()
+                    
+                    // Shows the selected object, or "Select..." if empty
+                    Text(builtObject.isEmpty ? "Select..." : builtObject)
+                        .foregroundStyle(builtObject.isEmpty ? .secondary : .primary)
+                }
+            }
+        } footer: {
+            Text("This helps others find your project when they are looking to build a similar item.")
+        }
+    }
+}
+
+// MARK: - Materials Tag Input Section
+struct MaterialsInputSection: View {
+
+    @Binding var materials: [String]
+    @State private var newMaterial: String = ""
+    
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 12) {
+                // - The Input Row
+                HStack {
+                    TextField("e.g., Glass Jar, Wood Scrap...", text: $newMaterial)
+                        .font(.body)
+                        .onSubmit {
+                            addMaterial() // Add the tag by pressing "return" on the keyboard
+                        }
+                    
+                    // - The Add Button
+                    Button {
+                        addMaterial()
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                            // Button lights up blue when they type something!
+                            .foregroundColor(newMaterial.isEmpty ? .secondary : .accentColor)
+                    }
+                    .disabled(newMaterial.isEmpty)
+                    .buttonStyle(.plain)
+                }
+                
+                // - The Visual Tags
+                if !materials.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(materials, id: \.self) { material in
+                                HStack(spacing: 4) {
+                                    Text(material)
+                                        .font(.subheadline)
+                                    
+                                    Button {
+                                        removeMaterial(material)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(.vertical, 6)
+                                .padding(.horizontal, 10)
+                                
+                                // Creates a subtle blue background bubble
+                                .background(Color.accentColor.opacity(0.1))
+                                .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+            
+        } header: {
+            Text("Items Reused")
+        } footer: {
+            Text("Add each item you reused. This powers the search engine so others can find your project when looking to reuse similar items!")
+        }
+    }
+    
+    // MARK: - Tag Logic
+    private func addMaterial() {
+        // Removes accidental spaces at the beginning or end
+        let trimmed = newMaterial.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            
+            // Prevents empty tags or duplicate tags
+            if !trimmed.isEmpty && !materials.contains(trimmed) {
+                materials.append(trimmed)
+            }
+            
+            newMaterial = ""
+        }
+    }
+    
+    private func removeMaterial(_ material: String) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            materials.removeAll { $0 == material }
+        }
+    }
+}
+
+// MARK: - Tools Tag Input Section
+struct ToolsInputSection: View {
+    @Binding var tools: [String]
+    
+    @State private var newTool: String = ""
+    
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: 12) {
+                // - The Input Row
+                HStack {
+                    TextField("e.g., Power Drill, Hot Glue...", text: $newTool)
+                        .font(.body)
+                        .onSubmit {
+                            addTool()
+                        }
+                    
+                    Button {
+                        addTool()
+                    } label: {
+                        Image(systemName: "plus.circle.fill")
+                            .font(.title3)
+                            .foregroundColor(newTool.isEmpty ? .secondary : .accentColor)
+                    }
+                    .disabled(newTool.isEmpty)
+                    .buttonStyle(.plain)
+                }
+                
+                // - The Visual Tags (Chips)
+                if !tools.isEmpty {
+                    ScrollView(.horizontal, showsIndicators: false) {
+                        HStack(spacing: 8) {
+                            ForEach(tools, id: \.self) { tool in
+                                HStack(spacing: 4) {
+                                    Text(tool)
+                                        .font(.subheadline)
+                                    
+                                    Button {
+                                        removeTool(tool)
+                                    } label: {
+                                        Image(systemName: "xmark.circle.fill")
+                                            .foregroundStyle(.secondary)
+                                    }
+                                    .buttonStyle(.plain)
+                                }
+                                .padding(.vertical, 6)
+                                .padding(.horizontal, 10)
+                                
+                                // Creates a subtle blue background bubble
+                                .background(Color.accentColor.opacity(0.1))
+                                .clipShape(Capsule())
+                            }
+                        }
+                    }
+                }
+            }
+            .padding(.vertical, 4)
+            
+        } header: {
+            Text("Tools Used")
+        } footer: {
+            Text("List the tools required for this project so others know what equipment they need.")
+        }
+    }
+    
+    // MARK: - Tag Logic
+    private func addTool() {
+        // Removes accidental spaces at the beginning or end
+        let trimmed = newTool.trimmingCharacters(in: .whitespacesAndNewlines)
+        
+        // Prevents empty tags or duplicate tags
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            if !trimmed.isEmpty && !tools.contains(trimmed) {
+                tools.append(trimmed)
+            }
+            
+            newTool = ""
+        }
+    }
+    
+    private func removeTool(_ tool: String) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            tools.removeAll { $0 == tool }
         }
     }
 }
