@@ -37,6 +37,7 @@ class DataBaseManager: ObservableObject {
             description: description,
             reuseList: reuseList,
             toolList: toolList,
+            age_in_minutes: 0,
             userUploadedImages: images,
             comments: []
         )
@@ -56,6 +57,7 @@ class DataBaseManager: ObservableObject {
             description: description,
             reuseList: reuseList,
             toolList: [],
+            age_in_minutes: 0,
             userUploadedImages: images,
             comments: []
         )

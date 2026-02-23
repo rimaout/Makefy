@@ -12,12 +12,17 @@ struct ProjectModel: Hashable, Identifiable {
     let description: String
     let reuseList: [String]
     let toolList: [String]
+    let age_in_minutes: Int
     
     var userUploadedImages: [UIImage]? = nil // an optional array to hold real photo data (not for mock projects)
     
     var comments: [CommentModel]
     
     var sortedComments: [CommentModel] {
+        if isHelp {
+            return comments.sorted { $0.age_in_minutes < $1.age_in_minutes }
+        }
+        
         // Get a set of all the names of users who have ALREADY commented
         let existingCommentAuthorNames = Set(comments.map { $0.autor.name })
         

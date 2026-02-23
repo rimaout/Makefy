@@ -4,12 +4,16 @@ struct UsersMockData {
     static let users = [ rima, chiaredaze, brolore, alem, crostata ]
     
     static let logged = UserModel(id: 0,
-                                 name: "Logged",
-                                 username: "log89",
-                                 imageName: "rima_pfp",
-                                 description: "Ciao sono la descrizione dell'utente loggato",
-                                 friends: [])
-            
+                                 name: "Mauman",
+                                 username: "@maum",
+                                 imageName: "link_pfp",
+                                 description: "todo",
+                                 friends: [
+                                    UsersMockData.chiaredaze,
+                                    UsersMockData.brolore,
+                                    UsersMockData.crostata
+                                 ])
+
     static let rima = UserModel(id: 1,
                            name: "Matteo",
                            username: "rima",
