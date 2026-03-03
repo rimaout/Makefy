@@ -29,12 +29,23 @@ struct SearchScreen: View {
                 // - SEARCH RESULTS
                 VStack(spacing: 0) {
                     switch searchCategory {
+                    
                     case .build:
-                        BuildsSearch(searchText: $searchText, presentedProject: $presentedProject)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        BuildsSearch(
+                            searchText: $searchText, 
+                            presentedProject: $presentedProject,
+                            visibilityFilter: $visibilityFilter,
+                            sortOption: $sortOption)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    
                     case .reuse:
-                        ReusesSearch(searchText: $searchText, presentedProject: $presentedProject)
-                            .frame(maxWidth: .infinity, maxHeight: .infinity)
+                        ReusesSearch(
+                            searchText: $searchText,
+                            presentedProject: $presentedProject,
+                            visibilityFilter: $visibilityFilter,
+                            sortOption: $sortOption)
+                        .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    
                     case .user:
                         UsersSearch(searchText: $searchText)
                     }

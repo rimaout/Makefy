@@ -2,14 +2,30 @@ import SwiftUI
 
 struct BuildsSearch: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
+    @EnvironmentObject var userManager: UserManager
     @Binding var searchText: String
     @Binding var presentedProject: ProjectModel?
+    @Binding var visibilityFilter: VisibilityFilter
+    @Binding var sortOption: SortOption
     
     var filteredProjects: [ProjectModel] {
-        let filtered = searchText.isEmpty ? dataBaseManager.projectsList : dataBaseManager.projectsList.filter { project in
-            project.title.localizedCaseInsensitiveContains(searchText) && !project.isHelp
+        let activeUser = userManager.activeUser
+        let filtered = dataBaseManager.projectsList.filter { project in
+            let isNotHelpme = !project.isHelp
+            let matchesSearchText = searchText.isEmpty || (project.builtObject?.localizedCaseInsensitiveContains(searchText) ?? false)
+            let matchesVisibility = visibilityFilter == .everyone || activeUser.friends.contains(project.user)
+
+            return isNotHelpme && matchesSearchText && matchesVisibility
         }
-        return filtered.sorted { $0.title < $1.title }
+
+        switch sortOption {
+        case .mostRecent:
+            return filtered.sorted { $0.age_in_minutes < $1.age_in_minutes }
+        case .leastRecent:
+            return filtered.sorted { $0.age_in_minutes > $1.age_in_minutes }
+        case .popularity:
+            return filtered.sorted { $0.likeCount > $1.likeCount }
+        }
     }
     
     var body: some View {
