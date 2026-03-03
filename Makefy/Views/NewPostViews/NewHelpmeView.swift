@@ -38,11 +38,11 @@ struct NewHelpmeView: View {
                 // MARK: - Title Section
                 TitleInputSection(title: $titleText, limit: titleLimit)
                 
-                // MARK: - Description Section
-                DescriptionInputSection(descriptionText: $descriptionText, limit: descriptionLimit)
-                
                 // MARK: - Materials Section
                 MaterialsInputSection(materials: $reusedMaterials)
+                
+                // MARK: - Description Section
+                DescriptionInputSection(descriptionText: $descriptionText, limit: descriptionLimit)
                 
             }
             

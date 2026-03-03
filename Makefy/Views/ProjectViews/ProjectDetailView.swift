@@ -132,7 +132,6 @@ struct ProjectDetailView: View {
 // MARK: - Helper Views
 
 private struct ProjectImageCarousel: View {
-    // 1. Accept the whole project instead of just the string array
     let project: ProjectModel
     
     var body: some View {
@@ -185,17 +184,19 @@ fileprivate struct BlocksList: View {
     }
 }
 
-// Simple FlowLayout to display tags (Optional helper)
 struct FlowLayout: View {
     var items: [String]
     var body: some View {
-        HStack {
-            ForEach(items, id: \.self) { item in
-                Text(item)
-                    .font(.caption)
-                    .padding(8)
-                    .background(Color.gray.opacity(0.1))
-                    .cornerRadius(8)
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(items, id: \.self) { item in
+                    Text(item)
+                        .font(.subheadline)
+                        .padding(.vertical, 6)
+                        .padding(.horizontal, 10)
+                        .background(Color.accentColor.opacity(0.1))
+                        .clipShape(Capsule())
+                }
             }
         }
     }
