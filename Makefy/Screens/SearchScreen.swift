@@ -1,5 +1,16 @@
 import SwiftUI
 
+enum SortOption: String, CaseIterable {
+    case mostRecent = "Most Recent"
+    case leastRecent = "Least Recent"
+    case popularity = "Popularity"
+}
+
+enum VisibilityFilter: String, CaseIterable {
+    case everyone = "Everyone"
+    case friends = "Friends Only"
+}
+
 struct SearchScreen: View {
     @Binding var searchText: String
     @Binding var searchCategory: SearchCategory
@@ -7,11 +18,14 @@ struct SearchScreen: View {
         
     @State private var path = NavigationPath()
     
+    @State private var sortOption: SortOption = .mostRecent
+    @State private var visibilityFilter: VisibilityFilter = .everyone
+    @State private var isShowingFilters = false
+    
     var body: some View {
-        ZStack {
-            NavigationStack(path: $path) {
-                ZStack(alignment: .bottom) {
-                    
+        NavigationStack(path: $path) {
+            ZStack(alignment: .topTrailing) {
+                VStack(spacing: 0) {
                     switch searchCategory {
                     case .build:
                         BuildsSearch(searchText: $searchText, path: $path)
@@ -22,19 +36,35 @@ struct SearchScreen: View {
                     case .user:
                         UsersSearch(searchText: $searchText)
                     }
-                    
-                    // The Fix: Use modifiers instead of an if-statement
-                    CategoryPicker(selectedCategory: $searchCategory)
-                    // 1. Fade it out when searching
-                        .opacity(isSearching ? 0 : 1)
-                    // 2. Slide it down off the screen when searching
-                        .offset(y: isSearching ? 100 : 0)
-                    // 3. Prevent the invisible picker from being tapped
-                        .allowsHitTesting(!isSearching)
                 }
-                // 4. Stop the keyboard from physically pushing the ZStack up
-                .ignoresSafeArea(.keyboard)
+                
+                if searchCategory != .user {
+                    Text("Filters").font(.headline).fontWeight(.semibold)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 12)
+                        .foregroundStyle(.foreground)
+                        .glassEffect(.regular.interactive())
+                        .onTapGesture {
+                            isShowingFilters.toggle()
+                        }
+                        .popover(isPresented: $isShowingFilters) {
+                            CustomFilterMenu(sortOption: $sortOption, visibilityFilter: $visibilityFilter)
+                                .presentationCompactAdaptation(.popover)
+                                .presentationBackground(.regularMaterial)
+                        }
+                        .padding(.top, 60)
+                        .padding(.trailing, 16)
+                        .ignoresSafeArea()
+                }
+                
+                CategoryPicker(selectedCategory: $searchCategory)
+                    .opacity(isSearching ? 0 : 1)
+                    .offset(y: isSearching ? 100 : 0)
+                    .allowsHitTesting(!isSearching)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
+                    .padding(.bottom, 20)
             }
+            .ignoresSafeArea(.keyboard)
         }
     }
 }
@@ -42,59 +72,159 @@ struct SearchScreen: View {
 
 private struct CategoryPicker: View {
     @Binding var selectedCategory: SearchCategory
-    
-    // This namespace allows the selected background to slide smoothly between items
     @Namespace private var animationNamespace
     
     var body: some View {
         HStack(spacing: 0) {
             ForEach(SearchCategory.allCases, id: \.self) { category in
                 Button(action: {
-                    // Use a snappy spring animation for a premium feel
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                    // A slightly tighter, snappier spring animation
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                         selectedCategory = category
                     }
                 }) {
                     Text(category.rawValue.capitalized)
-                        // 1. Shrunk font size slightly (from 16 to 14)
-                        .font(.system(size: 14, weight: selectedCategory == category ? .bold : .medium))
-                        .foregroundColor(selectedCategory == category ? .primary : .secondary)
-                        // Make the clickable area fill the space
+                        // .subheadline is Apple's standard size for these controls
+                        .font(.subheadline)
+                        .fontWeight(selectedCategory == category ? .semibold : .medium)
+                        // Using foregroundStyle allows Vibrancy to pass through the .secondary text
+                        .foregroundStyle(selectedCategory == category ? .primary : .secondary)
                         .frame(maxWidth: .infinity)
-                        // 2. Reduced vertical padding (from 14 to 10) for a thinner bar
                         .padding(.vertical, 10)
-                        .background(
-                            ZStack {
-                                if selectedCategory == category {
-                                    // 3. Changed to Capsule for perfectly round edges
-                                    Capsule()
-                                        .fill(Color(UIColor.systemBackground).opacity(0.8))
-                                        .shadow(color: .black.opacity(0.1), radius: 4, x: 0, y: 2)
-                                        .matchedGeometryEffect(id: "activeTab", in: animationNamespace)
-                                }
+                        .contentShape(Capsule())
+                        .background {
+                            if selectedCategory == category {
+                                Capsule()
+                                    // Solid system background over the glass base
+                                    .fill(Color(UIColor.systemBackground))
+                                    // stacked, subtle shadows
+                                    .shadow(color: .black.opacity(0.08), radius: 4, x: 0, y: 3)
+                                    .shadow(color: .black.opacity(0.04), radius: 1, x: 0, y: 1)
+                                    .matchedGeometryEffect(id: "activeTab", in: animationNamespace)
                             }
-                        )
-                        .contentShape(Capsule()) // Ensures the whole area is tappable
+                        }
                 }
-                .buttonStyle(PlainButtonStyle()) // Removes default button flash
+                .buttonStyle(CategoryPickerButtonStyle())
             }
         }
-        // 4. Tightened the inner spacing between the text and the glass edge
         .padding(5)
-        .background(
-            // 5. Changed from RoundedRectangle to Capsule
+        .background {
             Capsule()
-                .fill(.ultraThinMaterial)
+                .fill(.regularMaterial)
                 .overlay(
-                    // A subtle white stroke adds a reflective glass edge
                     Capsule()
-                        .stroke(Color.white.opacity(0.4), lineWidth: 1)
+                        .stroke(Color(UIColor.separator).opacity(0.4), lineWidth: 0.5)
                 )
-        )
-        // Soft drop shadow to lift it off the view behind it
-        .shadow(color: .black.opacity(0.15), radius: 10, x: 0, y: 5)
-        // 6. Increased from 40 to 50 to squeeze the width and make it more compact
-        .padding(.horizontal, 50)
-        .padding(.bottom, 20) // Keeps it off the absolute bottom edge
+        }
+        // Soft diffuse shadow for floating pill
+        .shadow(color: .black.opacity(0.12), radius: 12, x: 0, y: 6)
+        .padding(.horizontal, 40)
+        .padding(.bottom, 20)
+    }
+}
+
+struct CustomFilterMenu: View {
+    @Binding var sortOption: SortOption
+    @Binding var visibilityFilter: VisibilityFilter
+    
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            
+            // MARK: Sort By Section
+            Text("Sort By")
+                .font(.footnote)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .padding(.top, 20)
+                .padding(.bottom, 8)
+            
+            ForEach(SortOption.allCases, id: \.self) { option in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        sortOption = option
+                    }
+                } label: {
+                    HStack {
+                        Text(option.rawValue)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        if sortOption == option {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(Color.accentColor)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    
+                    // This padding dictates the size of the clickable highlight
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                }
+                .buttonStyle(NativeMenuButtonStyle())
+                .padding(.horizontal, 8) // For not touching the edge
+            }
+            
+            Divider()
+                .padding(.vertical, 4)
+            
+            // MARK: Visibility Section
+            Text("Show Posts From")
+                .font(.footnote)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 16)
+                .padding(.bottom, 4)
+            
+            ForEach(VisibilityFilter.allCases, id: \.self) { filter in
+                Button {
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        visibilityFilter = filter
+                    }
+                } label: {
+                    HStack {
+                        Text(filter.rawValue)
+                            .foregroundStyle(.primary)
+                        Spacer()
+                        if visibilityFilter == filter {
+                            Image(systemName: "checkmark")
+                                .font(.system(size: 14, weight: .bold))
+                                .foregroundStyle(Color.accentColor)
+                                .transition(.scale.combined(with: .opacity))
+                        }
+                    }
+                    .padding(.horizontal, 12)
+                    .padding(.vertical, 10)
+                }
+                .buttonStyle(NativeMenuButtonStyle())
+                .padding(.horizontal, 8)
+            }
+        }
+        .frame(width: 250)
+        .padding(.bottom, 12)
+    }
+}
+
+struct NativeMenuButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(
+                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                    .fill(configuration.isPressed ? Color(UIColor.systemFill) : Color.clear)
+            )
+            
+            // Subtle scale down makes it feel physically pressable
+            .scaleEffect(configuration.isPressed ? 0.98 : 1.0)
+            .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
+            .contentShape(Rectangle())
+    }
+}
+
+struct CategoryPickerButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            // Add "squish" effect
+            .scaleEffect(configuration.isPressed ? 0.95 : 1.0)
+            .animation(.easeOut(duration: 0.2), value: configuration.isPressed)
     }
 }
