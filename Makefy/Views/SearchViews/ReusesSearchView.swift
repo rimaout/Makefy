@@ -3,16 +3,8 @@ import SwiftUI
 struct ReusesSearch: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
     @Binding var searchText: String
-    @Binding var path: NavigationPath
+    @Binding var presentedProject: ProjectModel?
 
-    @State private var selectedProject: ProjectModel?
-    @State private var isShowingPolaroid = false
-    
-    init(searchText: Binding<String>, path: Binding<NavigationPath>) {
-        self._searchText = searchText
-        self._path = path
-    }
-    
     var filteredProjects: [ProjectModel] {
         let filtered = searchText.isEmpty ? dataBaseManager.projectsList : dataBaseManager.projectsList.filter { project in
                 project.reuseList.contains { item in
@@ -27,36 +19,13 @@ struct ReusesSearch: View {
             SearchEmptyView()
         } else {
             ZStack {
-                // LAYER 1 (GRID)
                 ScrollView() {
-                    ProjectGridView(
+                    SearchProjectGridView(
                         projectList: filteredProjects,
-                        selectedProject: $selectedProject,
-                        isShowingPolaroid: $isShowingPolaroid,
-                        path: $path
+                        presentedProject: $presentedProject,
                     )
-                    .navigationDestination(for: ProjectModel.self) { project in
-                        ProjectDetailView(project: project)
-                    }
                 }
-                .blur(radius: isShowingPolaroid ? 10 : 0)
-            }
-            
-            // LAYER 2: (POLAROID VIEW)
-            if isShowingPolaroid {
-                ProjectPolaroidLayer(
-                    project: selectedProject,
-                    isShowingPolaroid: $isShowingPolaroid,
-                    onExpandAction: {
-                        if let projectToNav = selectedProject {
-                            isShowingPolaroid = false
-                            path.append(projectToNav)
-                        }
-                    }
-                )
-                .transition(.scale(scale: 0.8).combined(with: .opacity))
-                .zIndex(1) // Ensures it stays on top during animation
-            }
+            }    
         }
     }
 }

@@ -28,10 +28,10 @@ struct ProfileScreen: View {
                     
                 } pages: {
                     
-                    ProjectGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                    HomeProjectGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                         .padding(.top, 7)
                     
-                    ProjectGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                    HomeProjectGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                         .padding(.top, 7)
                     
                     

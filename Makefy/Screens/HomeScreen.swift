@@ -33,7 +33,7 @@ struct HomeScreen: View {
                 ScrollView() {
                     // Explore Feed
                     if selectedCategory == .explore {
-                        ProjectGridView(
+                        HomeProjectGridView(
                             projectList: projectsDB.getExplorePosts(user: userManager.activeUser),
                             selectedProject: $selectedProject,
                             isShowingPolaroid: $isShowingPolaroid,
@@ -43,7 +43,7 @@ struct HomeScreen: View {
                     
                     // Friends Feed
                     else {
-                        ProjectGridView(
+                        HomeProjectGridView(
                             projectList: projectsDB.getFriendsPosts(user: userManager.activeUser),
                             selectedProject: $selectedProject,
                             isShowingPolaroid: $isShowingPolaroid,

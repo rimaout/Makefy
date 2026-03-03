@@ -15,29 +15,32 @@ struct SearchScreen: View {
     @Binding var searchText: String
     @Binding var searchCategory: SearchCategory
     var isSearching: Bool
-        
-    @State private var path = NavigationPath()
+
+    @State private var presentedProject: ProjectModel?
     
     @State private var sortOption: SortOption = .mostRecent
     @State private var visibilityFilter: VisibilityFilter = .everyone
     @State private var isShowingFilters = false
     
     var body: some View {
-        NavigationStack(path: $path) {
+        NavigationStack() {
             ZStack(alignment: .topTrailing) {
+
+                // - SEARCH RESULTS
                 VStack(spacing: 0) {
                     switch searchCategory {
                     case .build:
-                        BuildsSearch(searchText: $searchText, path: $path)
+                        BuildsSearch(searchText: $searchText, presentedProject: $presentedProject)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     case .reuse:
-                        ReusesSearch(searchText: $searchText, path: $path)
+                        ReusesSearch(searchText: $searchText, presentedProject: $presentedProject)
                             .frame(maxWidth: .infinity, maxHeight: .infinity)
                     case .user:
                         UsersSearch(searchText: $searchText)
                     }
                 }
-                
+
+                // - FILTERS (only for builds and reuses)
                 if searchCategory != .user {
                     Text("Filters").font(.headline).fontWeight(.semibold)
                         .padding(.horizontal, 16)
@@ -56,7 +59,8 @@ struct SearchScreen: View {
                         .padding(.trailing, 16)
                         .ignoresSafeArea()
                 }
-                
+
+                // - Category Picker
                 CategoryPicker(selectedCategory: $searchCategory)
                     .opacity(isSearching ? 0 : 1)
                     .offset(y: isSearching ? 100 : 0)
@@ -65,10 +69,26 @@ struct SearchScreen: View {
                     .padding(.bottom, 20)
             }
             .ignoresSafeArea(.keyboard)
+
+            // - Navigation to Project Detail
+            .fullScreenCover(item: $presentedProject) { project in
+                NavigationStack {
+                    ProjectDetailView(project: project)
+                        .toolbar {
+                            ToolbarItem(placement: .topBarTrailing) {
+                                Button {
+                                    presentedProject = nil
+                                } label: {
+                                    Image(systemName: "xmark")
+                                }
+                            }
+                        }
+                        .toolbar(.visible, for: .navigationBar)
+                }
+            }
         }
     }
 }
-
 
 private struct CategoryPicker: View {
     @Binding var selectedCategory: SearchCategory
@@ -78,15 +98,17 @@ private struct CategoryPicker: View {
         HStack(spacing: 0) {
             ForEach(SearchCategory.allCases, id: \.self) { category in
                 Button(action: {
-                    // A slightly tighter, snappier spring animation
+                    // Spring animation
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                         selectedCategory = category
                     }
                 }) {
                     Text(category.rawValue.capitalized)
+                        
                         // .subheadline is Apple's standard size for these controls
                         .font(.subheadline)
                         .fontWeight(selectedCategory == category ? .semibold : .medium)
+                        
                         // Using foregroundStyle allows Vibrancy to pass through the .secondary text
                         .foregroundStyle(selectedCategory == category ? .primary : .secondary)
                         .frame(maxWidth: .infinity)

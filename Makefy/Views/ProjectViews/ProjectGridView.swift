@@ -1,6 +1,32 @@
 import SwiftUI
 
-struct ProjectGridView: View {
+struct SearchProjectGridView: View {
+    
+    // MARK: - Inputs
+    var projectList: [ProjectModel]
+    @Binding var presentedProject: ProjectModel?
+    
+    // MARK: - Layout Constants
+    private let spacing: CGFloat = 12
+    private var columns: [GridItem] {
+        [GridItem(.flexible(), spacing: spacing), GridItem(.flexible(), spacing: spacing)]
+    }
+    
+    // MARK: - Body
+    var body: some View {
+        LazyVGrid(columns: columns, spacing: spacing) {
+            ForEach(projectList) { project in
+                ProjectGridCell(project: project)
+                    .onTapGesture {
+                        presentedProject = project
+                    }
+            }
+        }
+        .padding(.horizontal, spacing)
+    }
+}
+
+struct HomeProjectGridView: View {
     
     // MARK: - Inputs
     var projectList: [ProjectModel]
