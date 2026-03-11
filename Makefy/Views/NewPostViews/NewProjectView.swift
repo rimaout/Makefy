@@ -6,8 +6,9 @@ struct NewProjectView: View {
     @EnvironmentObject var userManager: UserManager
     @Environment(\.dismiss) var dismiss
     
-    // MARK: - Toast Allert State
+    // MARK: - Toast Alert State
     @State private var showToast: Bool = false
+    @State private var showValidationErrors: Bool = false // Tracks if we should highlight empty fields
     
     // MARK: - Form State
     @State private var titleText: String = ""
@@ -15,6 +16,7 @@ struct NewProjectView: View {
     @State private var builtObject: String = ""
     @State private var reusedMaterials: [String] = []
     @State private var usedTools: [String] = []
+    
     var isFormValid: Bool {
         !selectedImages.isEmpty &&   // Must have at least one photo
         !descriptionText.isEmpty &&  // Must tell the story
@@ -28,7 +30,7 @@ struct NewProjectView: View {
     @State private var selectedImages: [Image] = []                // We use these to display the photos on the screen with modifiers like .resizable().
     @State private var selectedUIImages: [UIImage] = []            // We need this format to actually save the images to our database or server.
     
-    let titleLimit = 16
+    let titleLimit = 20
     let descriptionLimit = 2000
     
     var body: some View {
@@ -39,33 +41,54 @@ struct NewProjectView: View {
                     CoverPhotoSelectorSection(
                         selectedPhotoItems: $selectedPhotoItems,
                         selectedImages: $selectedImages,
-                        selectedUIImages: $selectedUIImages
+                        selectedUIImages: $selectedUIImages,
+                        showError: showValidationErrors && selectedImages.isEmpty
                     )
                 }
-                .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
-                
+                // Tint the photo section red if missing (using an overlay to guarantee a smooth fade)
+                .listRowBackground(
+                    Color(uiColor: selectedImages.isEmpty  ? .secondarySystemGroupedBackground : .clear)
+                        .overlay(Color.red.opacity(showValidationErrors && selectedImages.isEmpty ? 0.2 : 0.0))
+                        .animation(.easeInOut(duration: 0.5), value: showValidationErrors && selectedImages.isEmpty)
+                )
+
                 // MARK: - Title Section
-                TitleInputSection(title: $titleText, limit: titleLimit)
+                TitleInputSection(
+                    title: $titleText,
+                    limit: titleLimit,
+                    showError: showValidationErrors && titleText.isEmpty
+                )
                 
                 // MARK: - Description Section
-                DescriptionInputSection(descriptionText: $descriptionText, limit: descriptionLimit)
+                DescriptionInputSection(
+                    descriptionText: $descriptionText,
+                    limit: descriptionLimit,
+                    showError: showValidationErrors && descriptionText.isEmpty
+                )
                 
                 // MARK: - Built Object Section
-                ObjectBuiltSection(builtObject: $builtObject)
+                ObjectBuiltSection(
+                    builtObject: $builtObject,
+                    showError: showValidationErrors && builtObject.isEmpty
+                )
                 
                 // MARK: - Materials Section
-                MaterialsInputSection(materials: $reusedMaterials)
+                MaterialsInputSection(
+                    materials: $reusedMaterials,
+                    showError: showValidationErrors && reusedMaterials.isEmpty
+                )
                 
                 // MARK: - Tools Section
-                ToolsInputSection(tools: $usedTools)
+                ToolsInputSection(
+                    tools: $usedTools
+                )
             }
             
             // MARK: Page Title
             .navigationTitle("New Project")
             .navigationBarTitleDisplayMode(.inline)
             
-            // MARK: Control Buttons
             // MARK: Control Buttons
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
@@ -88,14 +111,31 @@ struct NewProjectView: View {
                             
                             dismiss() // Close the sheet
                         } else {
-                            showToast = true // Form is incomplete, show the error toast
+                            // Form is incomplete, show the toast AND highlight missing fields
+                            withAnimation(.easeIn(duration: 0.2)) {
+                                showValidationErrors = true
+                                showToast = true
+                            }
                         }
                     }
                     .fontWeight(.bold)
                     .opacity(isFormValid ? 1.0 : 0.5)   // Disabled look
                 }
             }
+            // MARK: - Toast Modifier
             .dynamicIslandToast(isPresented: $showToast, value: .missingField)
+            
+            // MARK: - Auto-fade Validation Errors
+            .task(id: showValidationErrors) {
+                if showValidationErrors {
+                    try? await Task.sleep(nanoseconds: 3_000_000_000) // Wait 3 seconds
+                    
+                    // Trigger the fade out (the .animation modifiers on the backgrounds will handle the visual fade)
+                    await MainActor.run {
+                        showValidationErrors = false
+                    }
+                }
+            }
         }
     }
 }
@@ -104,6 +144,7 @@ struct NewProjectView: View {
 fileprivate struct TitleInputSection: View {
     @Binding var title: String
     let limit: Int
+    var showError: Bool // Receives the validation state
     
     @State private var showInfoAlert: Bool = false
     
@@ -126,6 +167,12 @@ fileprivate struct TitleInputSection: View {
                 }
                 .buttonStyle(.plain)
             }
+            // Red tint if there is an error (using standard cell background with an animated overlay)
+            .listRowBackground(
+                Color(uiColor: .secondarySystemGroupedBackground)
+                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: showError)
+            )
         } header: {
             Text("Title")
         } footer: {
@@ -147,6 +194,7 @@ fileprivate struct TitleInputSection: View {
 fileprivate struct DescriptionInputSection: View {
     @Binding var descriptionText: String
     let limit: Int
+    var showError: Bool // Receives the validation state
     
     @State private var showInfoAlert: Bool = false
     
@@ -170,6 +218,12 @@ fileprivate struct DescriptionInputSection: View {
                 }
                 .buttonStyle(.plain)
             }
+            // Red tint if there is an error
+            .listRowBackground(
+                Color(uiColor: .secondarySystemGroupedBackground)
+                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: showError)
+            )
         } header: {
             Text("Description")
         } footer: {
@@ -190,6 +244,7 @@ fileprivate struct DescriptionInputSection: View {
 // MARK: - Object Built Section
 fileprivate struct ObjectBuiltSection: View {
     @Binding var builtObject: String
+    var showError: Bool // Receives the validation state
     
     var body: some View {
         Section {
@@ -203,6 +258,12 @@ fileprivate struct ObjectBuiltSection: View {
                         .foregroundStyle(builtObject.isEmpty ? .secondary : .primary)
                 }
             }
+            // Red tint if there is an error
+            .listRowBackground(
+                Color(uiColor: .secondarySystemGroupedBackground)
+                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: showError)
+            )
         } footer: {
             Text("This helps others find your project when they are looking to build a similar item.")
         }
@@ -214,6 +275,7 @@ fileprivate struct MaterialsInputSection: View {
 
     @Binding var materials: [String]
     @State private var newMaterial: String = ""
+    var showError: Bool // Receives the validation state
     
     var body: some View {
         Section {
@@ -268,6 +330,12 @@ fileprivate struct MaterialsInputSection: View {
                 }
             }
             .padding(.vertical, 4)
+            // Red tint if there is an error
+            .listRowBackground(
+                Color(uiColor: .secondarySystemGroupedBackground)
+                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: showError)
+            )
             
         } header: {
             Text("Items Reused")
@@ -356,6 +424,7 @@ fileprivate struct ToolsInputSection: View {
                 }
             }
             .padding(.vertical, 4)
+            // Tools are optional in your validation logic, so no red tint error state is added here!
             
         } header: {
             Text("Tools Used")

@@ -6,8 +6,9 @@ struct NewHelpmeView: View {
     @EnvironmentObject var userManager: UserManager
     @Environment(\.dismiss) var dismiss
     
-    // MARK: - Toast Alert State
+    // MARK: - Toast & Validation State
     @State private var showToast: Bool = false
+    @State private var showValidationErrors: Bool = false // Tracks if we should highlight empty fields
     
     // MARK: - Form State
     @State private var titleText: String = ""
@@ -37,20 +38,37 @@ struct NewHelpmeView: View {
                     CoverPhotoSelectorSection(
                         selectedPhotoItems: $selectedPhotoItems,
                         selectedImages: $selectedImages,
-                        selectedUIImages: $selectedUIImages // Pass the binding here!
+                        selectedUIImages: $selectedUIImages,
+                        showError: showValidationErrors
                     )
                 }
-                .listRowBackground(Color.clear)
+                // Tint the photo section red if missing
+                .listRowBackground(
+                    Color(uiColor: selectedImages.isEmpty  ? .secondarySystemGroupedBackground : .clear)
+                        .overlay(Color.red.opacity(showValidationErrors && selectedImages.isEmpty ? 0.2 : 0.0))
+                        .animation(.easeInOut(duration: 0.5), value: showValidationErrors && selectedImages.isEmpty)
+                )
                 .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
                 
                 // MARK: - Title Section
-                TitleInputSection(title: $titleText, limit: titleLimit)
+                TitleInputSection(
+                    title: $titleText,
+                    limit: titleLimit,
+                    showError: showValidationErrors && titleText.isEmpty
+                )
                 
                 // MARK: - Materials Section
-                MaterialsInputSection(materials: $reusedMaterials)
+                MaterialsInputSection(
+                    materials: $reusedMaterials,
+                    showError: showValidationErrors && reusedMaterials.isEmpty
+                )
                 
                 // MARK: - Description Section
-                DescriptionInputSection(descriptionText: $descriptionText, limit: descriptionLimit)
+                DescriptionInputSection(
+                    descriptionText: $descriptionText,
+                    limit: descriptionLimit,
+                    showError: showValidationErrors && descriptionText.isEmpty
+                )
                 
             }
             
@@ -78,8 +96,9 @@ struct NewHelpmeView: View {
                             
                             dismiss() // Close the sheet
                         } else {
-                            // Form is incomplete, show the toast
-                            withAnimation {
+                            // Form is incomplete, show the toast AND highlight missing fields
+                            withAnimation(.easeIn(duration: 0.2)) {
+                                showValidationErrors = true
                                 showToast = true
                             }
                         }
@@ -90,6 +109,18 @@ struct NewHelpmeView: View {
             }
             // MARK: - Toast Modifier
             .dynamicIslandToast(isPresented: $showToast, value: .missingField)
+            
+            // MARK: - Auto-fade Validation Errors
+            .task(id: showValidationErrors) {
+                if showValidationErrors {
+                    try? await Task.sleep(nanoseconds: 3_000_000_000) // Wait 4 seconds
+                    
+                    // Trigger the fade out (the .animation modifiers on the backgrounds will handle the visual fade)
+                    await MainActor.run {
+                        showValidationErrors = false
+                    }
+                }
+            }
         }
     }
 }
@@ -98,6 +129,7 @@ struct NewHelpmeView: View {
 fileprivate struct TitleInputSection: View {
     @Binding var title: String
     let limit: Int
+    var showError: Bool // Receives the validation state
     
     var body: some View {
         Section {
@@ -110,8 +142,15 @@ fileprivate struct TitleInputSection: View {
                         }
                     }
             }
+            // Red tint if there is an error (using standard cell background with an animated overlay)
+            .listRowBackground(
+                Color(uiColor: .secondarySystemGroupedBackground)
+                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: showError)
+            )
         } header: {
             Text("Title")
+                .foregroundColor(.secondary)
         } footer: {
             HStack {
                 Spacer()
@@ -126,6 +165,7 @@ fileprivate struct TitleInputSection: View {
 fileprivate struct DescriptionInputSection: View {
     @Binding var descriptionText: String
     let limit: Int
+    var showError: Bool // Receives the validation state
     
     var body: some View {
         Section {
@@ -138,8 +178,15 @@ fileprivate struct DescriptionInputSection: View {
                         }
                     }
             }
+            // Red tint if there is an error
+            .listRowBackground(
+                Color(uiColor: .secondarySystemGroupedBackground)
+                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: showError)
+            )
         } header: {
             Text("Description")
+                .foregroundColor(.secondary)
         } footer: {
             HStack {
                 Spacer()
@@ -155,6 +202,7 @@ fileprivate struct MaterialsInputSection: View {
 
     @Binding var materials: [String]
     @State private var newMaterial: String = ""
+    var showError: Bool // Receives the validation state
     
     var body: some View {
         Section {
@@ -209,9 +257,16 @@ fileprivate struct MaterialsInputSection: View {
                 }
             }
             .padding(.vertical, 4)
+            // Red tint if there is an error
+            .listRowBackground(
+                Color(uiColor: .secondarySystemGroupedBackground)
+                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: showError)
+            )
             
         } header: {
             Text("Items to Reuse")
+                .foregroundColor(.secondary)
         } footer: {
             
         }

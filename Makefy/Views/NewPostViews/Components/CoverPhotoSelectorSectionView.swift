@@ -6,6 +6,8 @@ struct CoverPhotoSelectorSection: View {
     @Binding var selectedImages: [Image]
     @Binding var selectedUIImages: [UIImage]
     
+    var showError: Bool // Receives the validation state
+    
     @State private var showCoverInfoAlert: Bool = false
     
     var body: some View {
@@ -14,7 +16,7 @@ struct CoverPhotoSelectorSection: View {
                 //MARK: Empty State: Big Placeholder
                 PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
                     RoundedRectangle(cornerRadius: 16)
-                        .fill(Color(UIColor.secondarySystemBackground))
+                        .fill(Color.clear)
                         .frame(height: 250)
                         .overlay {
                             VStack(spacing: 12) {
@@ -23,8 +25,10 @@ struct CoverPhotoSelectorSection: View {
                                 Text("Add Photos")
                                     .font(.headline)
                             }
-                            .foregroundStyle(.secondary)
+                            // Tint the icon and text red when there is an error
+                            .foregroundStyle(showError ? .red : Color.accentColor)
                         }
+                        .animation(.easeInOut(duration: 0.5), value: showError) // Ensure the transition is smooth
                 }
             } else {
                 //MARK: Populated State: Persistent Header + Images

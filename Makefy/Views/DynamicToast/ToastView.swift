@@ -8,6 +8,8 @@
 
 import SwiftUI
 
+private let deactivationTime = 3 // after 3 secend the tost will automaticaly disable it self
+
 extension View {
     @ViewBuilder
     func dynamicIslandToast(isPresented: Binding<Bool>, value: Toast) -> some View {
@@ -61,7 +63,7 @@ struct DynamicIslandToastViewModifier: ViewModifier {
             // MARK: - Auto-dismiss Timer after 3 seconsa
             .task(id: isPresented) {
                 if isPresented {
-                    try? await Task.sleep(for: .seconds(3))
+                    try? await Task.sleep(for: .seconds(deactivationTime))
                     isPresented = false
                 }
             }
