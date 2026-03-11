@@ -5,13 +5,13 @@ struct UsersMockData {
     
     static let logged = UserModel(id: 0,
                                  name: "Mauman",
-                                 username: "@maum",
+                                 username: "maum",
                                  imageName: "link_pfp",
                                  description: "todo",
                                  friends: [
-                                    UsersMockData.chiaredaze,
                                     UsersMockData.brolore,
-                                    UsersMockData.crostata
+                                    UsersMockData.crostata,
+                                    UsersMockData.alem
                                  ])
 
     static let rima = UserModel(id: 1,
