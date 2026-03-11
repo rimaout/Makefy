@@ -1,17 +1,25 @@
 import SwiftUI
 import PhotosUI
 
-
-
 struct NewHelpmeView: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
     @EnvironmentObject var userManager: UserManager
     @Environment(\.dismiss) var dismiss
     
+    // MARK: - Toast Alert State
+    @State private var showToast: Bool = false
+    
     // MARK: - Form State
     @State private var titleText: String = ""
     @State private var descriptionText: String = ""
     @State private var reusedMaterials: [String] = []
+    
+    var isFormValid: Bool {
+        !selectedImages.isEmpty &&   // Must have at least one photo
+        !descriptionText.isEmpty &&  // Must tell the story
+        !titleText.isEmpty &&        // Must have a title
+        !reusedMaterials.isEmpty     // Must tag at least one reused material
+    }
     
     // MARK: - Photo State
     @State private var selectedPhotoItems: [PhotosPickerItem] = [] // We use these to asynchronously download the actual heavy image data.
@@ -58,25 +66,30 @@ struct NewHelpmeView: View {
                 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Post") {
-                        dataBaseManager.addHelpme(
-                            user: userManager.activeUser,
-                            title: titleText,
-                            images: selectedUIImages,
-                            description: descriptionText,
-                            reuseList: reusedMaterials
-                        )
-                        
-                        dismiss() // Close the sheet
+                        if isFormValid {
+                            // Form is complete, post the helpme
+                            dataBaseManager.addHelpme(
+                                user: userManager.activeUser,
+                                title: titleText,
+                                images: selectedUIImages,
+                                description: descriptionText,
+                                reuseList: reusedMaterials
+                            )
+                            
+                            dismiss() // Close the sheet
+                        } else {
+                            // Form is incomplete, show the toast
+                            withAnimation {
+                                showToast = true
+                            }
+                        }
                     }
                     .fontWeight(.bold)
-                    .disabled(
-                        selectedImages.isEmpty  ||   // Must have at least one photo
-                        descriptionText.isEmpty ||   // Must tell the story
-                        titleText.isEmpty       ||   // Must have a title
-                        reusedMaterials.isEmpty      // Must tag at least one reused material
-                    )
+                    .opacity(isFormValid ? 1.0 : 0.5) // Disabled look
                 }
             }
+            // MARK: - Toast Modifier
+            .dynamicIslandToast(isPresented: $showToast, value: .missingField)
         }
     }
 }

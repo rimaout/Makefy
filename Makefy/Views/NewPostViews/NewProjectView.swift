@@ -6,12 +6,22 @@ struct NewProjectView: View {
     @EnvironmentObject var userManager: UserManager
     @Environment(\.dismiss) var dismiss
     
+    // MARK: - Toast Allert State
+    @State private var showToast: Bool = false
+    
     // MARK: - Form State
     @State private var titleText: String = ""
     @State private var descriptionText: String = ""
     @State private var builtObject: String = ""
     @State private var reusedMaterials: [String] = []
     @State private var usedTools: [String] = []
+    var isFormValid: Bool {
+        !selectedImages.isEmpty &&   // Must have at least one photo
+        !descriptionText.isEmpty &&  // Must tell the story
+        !titleText.isEmpty &&        // Must have a title
+        !builtObject.isEmpty &&      // Must select what they built
+        !reusedMaterials.isEmpty     // Must tag at least one reused material
+    }
     
     // MARK: - Photo State
     @State private var selectedPhotoItems: [PhotosPickerItem] = [] // We use these to asynchronously download the actual heavy image data.
@@ -29,7 +39,7 @@ struct NewProjectView: View {
                     CoverPhotoSelectorSection(
                         selectedPhotoItems: $selectedPhotoItems,
                         selectedImages: $selectedImages,
-                        selectedUIImages: $selectedUIImages // Pass the binding here!
+                        selectedUIImages: $selectedUIImages
                     )
                 }
                 .listRowBackground(Color.clear)
@@ -56,6 +66,7 @@ struct NewProjectView: View {
             .navigationBarTitleDisplayMode(.inline)
             
             // MARK: Control Buttons
+            // MARK: Control Buttons
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Cancel") { dismiss() }
@@ -63,28 +74,28 @@ struct NewProjectView: View {
                 
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Post") {
-                        dataBaseManager.addProject(
-                            user: userManager.activeUser,
-                            title: titleText,
-                            builtObject: builtObject,
-                            images: selectedUIImages,
-                            reuseList: reusedMaterials,
-                            toolList: usedTools,
-                            description: descriptionText
-                        )
-                        
-                        dismiss() // Close the sheet
+                        if isFormValid {
+                            // Form is complete, post the project
+                            dataBaseManager.addProject(
+                                user: userManager.activeUser,
+                                title: titleText,
+                                builtObject: builtObject,
+                                images: selectedUIImages,
+                                reuseList: reusedMaterials,
+                                toolList: usedTools,
+                                description: descriptionText
+                            )
+                            
+                            dismiss() // Close the sheet
+                        } else {
+                            showToast = true // Form is incomplete, show the error toast
+                        }
                     }
                     .fontWeight(.bold)
-                    .disabled(
-                        selectedImages.isEmpty  ||   // Must have at least one photo
-                        descriptionText.isEmpty ||   // Must tell the story
-                        titleText.isEmpty       ||   // Must have a title
-                        builtObject.isEmpty     ||   // Must select what they built
-                        reusedMaterials.isEmpty      // Must tag at least one reused material
-                    )
+                    .opacity(isFormValid ? 1.0 : 0.5)   // Disabled look
                 }
             }
+            .dynamicIslandToast(isPresented: $showToast, value: .missingField)
         }
     }
 }
