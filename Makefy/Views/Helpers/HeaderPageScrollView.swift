@@ -119,6 +119,7 @@ struct HeaderPageScrollView<Header: View, Pages: View>: View {
     func PageScrollView(label: PageLabel, size: CGSize, collection: SubviewsCollection ) -> some View {
         
         let index = labels.firstIndex(where: { $0.title == label.title }) ?? 0
+        let minimumPageContentHeight = max(size.height - 40 - headerHeight, 0)
         
         ScrollView(.vertical) {
             
@@ -147,7 +148,7 @@ struct HeaderPageScrollView<Header: View, Pages: View>: View {
                 
                 Section {
                     collection[index]
-                        .frame(minHeight: size.height - 40, alignment: .top)
+                        .frame(minHeight: minimumPageContentHeight, alignment: .top)
                 } header: {
                     ZStack {
                         if activeTab == label.title {

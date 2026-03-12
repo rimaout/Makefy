@@ -31,11 +31,11 @@ struct ProfileScreen: View {
                     },
                     pages: {
                         // Projects List
-                        HomeProjectGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                        ProfileGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), kind: .projects, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                             .padding(.top, 7)
                         
                         // Helpmes List
-                        HomeProjectGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                        ProfileGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), kind: .helpmes, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                             .padding(.top, 7)
                     },
                     selectedTabTitle: requestedPageTitle,
