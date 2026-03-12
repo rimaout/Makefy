@@ -1,0 +1,15 @@
+{
+  "originHash" : "91e27c2d57e8f7a021758fb592b9a88f53053a5c10cdd69f95efda3b830bbd4b",
+  "pins" : [
+    {
+      "identity" : "swiftetti",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/fredbenenson/Swiftetti",
+      "state" : {
+        "branch" : "master",
+        "revision" : "e302eb214ffaf7a1103abea440affddb10bd1aea"
+      }
+    }
+  ],
+  "version" : 3
+}

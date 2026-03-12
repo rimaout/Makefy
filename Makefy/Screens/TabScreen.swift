@@ -26,6 +26,7 @@ struct TabScreen: View {
     @State private var selectedTab: Tabs = .home
     @State private var postSuccessPayload: PostSuccessPayload? = nil
     @State private var showSuccessToast: Bool = false
+    @State private var triggerConfetti: Bool = false
     @State private var requestedProfilePageTitle: String? = nil // This is used to request the Profile tab to open a specific page (Projects or Helpmes) when navigated to from the success toast action.
 
     // Search State
@@ -63,6 +64,9 @@ struct TabScreen: View {
                 .focused($isSearchFocused) // Bind focus to the search bar
             }
         }
+        .overlay {
+            ConfettiOverlay(trigger: $triggerConfetti)
+        }
         // MARK: - Success Toast
         .dynamicIslandToast(
             isPresented: $showSuccessToast,
@@ -75,6 +79,9 @@ struct TabScreen: View {
                 : nil
         )
         .onChange(of: showSuccessToast) { _, isShowing in
+            if isShowing {
+                triggerConfetti = true
+            }
             if !isShowing { postSuccessPayload = nil }
         }
     }
@@ -85,7 +92,7 @@ struct TabScreen: View {
         default:      return .newProject
         }
     }
-    
+
     var searchPrompt: String {
         switch searchCategory {
             case .build: return "Search something to Build..."
