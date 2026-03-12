@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import UIKit
 
 struct NewProjectView: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
@@ -101,6 +102,10 @@ struct NewProjectView: View {
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Post") {
                         if isFormValid {
+                            // Heavy haptic for success
+                            let generator = UIImpactFeedbackGenerator(style: .heavy)
+                            generator.impactOccurred()
+                            
                             // Form is complete, post the project
                             dataBaseManager.addProject(
                                 user: userManager.activeUser,
@@ -115,6 +120,10 @@ struct NewProjectView: View {
                             dismiss()       // Close the sheet
                             onSuccess?()    // Notify parent to show success banner
                         } else {
+                            // Light haptic for error
+                            let generator = UIImpactFeedbackGenerator(style: .light)
+                            generator.impactOccurred()
+                            
                             // Form is incomplete, show the toast AND highlight missing fields
                             withAnimation(.easeIn(duration: 0.2)) {
                                 showValidationErrors = true

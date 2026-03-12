@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 struct ProjectCommentsView: View {
     @State var project: ProjectModel
@@ -76,6 +77,10 @@ struct ProjectCommentsView: View {
             // - Send Button
             if !commentText.isEmpty {
                 Button {
+                    // Medium haptic for success
+                    let generator = UIImpactFeedbackGenerator(style: .medium)
+                    generator.impactOccurred()
+                    
                     // Create the new comment
                     let newComment = CommentModel(
                         autor: userManager.activeUser,
