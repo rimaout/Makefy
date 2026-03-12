@@ -4,7 +4,10 @@ import PhotosUI
 struct NewHelpmeView: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
     @EnvironmentObject var userManager: UserManager
-    @Environment(\.dismiss) var dismiss
+    @Environment(\..dismiss) var dismiss
+    
+    /// Called after the post is saved and the sheet is dismissed.
+    var onSuccess: (() -> Void)? = nil
     
     // MARK: - Toast & Validation State
     @State private var showToast: Bool = false
@@ -94,7 +97,8 @@ struct NewHelpmeView: View {
                                 reuseList: reusedMaterials
                             )
                             
-                            dismiss() // Close the sheet
+                            dismiss()       // Close the sheet
+                            onSuccess?()    // Notify parent to show success banner
                         } else {
                             // Form is incomplete, show the toast AND highlight missing fields
                             withAnimation(.easeIn(duration: 0.2)) {

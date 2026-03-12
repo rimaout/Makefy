@@ -9,11 +9,13 @@
 import SwiftUI
 
 @Observable
-/// Custom UIWindow that passes through touches in transparent/non-interactive areas
+/// Custom UIWindow that passes through touches in transparent/non-interactive areas.
+/// When `toastAction` is set the action button in the toast is active.
 class PassThroughWindow: UIWindow {
     /// View Based Properties
     var toast: Toast? = nil
     var isPresented: Bool = false
+    var toastAction: ToastAction? = nil
     
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard let _ = super.hitTest(point, with: event),
@@ -21,11 +23,9 @@ class PassThroughWindow: UIWindow {
             return nil
         }
         
-        
         if rootView.layer.hitTest(point)?.name == nil {
             return rootView
         }
         return nil
-        
     }
 }

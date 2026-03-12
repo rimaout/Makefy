@@ -22,6 +22,9 @@ struct HeaderPageScrollView<Header: View, Pages: View>: View {
     
     // Tab Views
     var pages: Pages
+
+    // Optional externally-requested tab title (e.g. open Helpmes directly)
+    var selectedTabTitle: String?
     
     // For Refreshing
     var onRefresh: () async -> ()
@@ -30,11 +33,13 @@ struct HeaderPageScrollView<Header: View, Pages: View>: View {
         @ViewBuilder header: @escaping () -> Header,
         @PageLabelBiulder labels: @escaping () -> [PageLabel],
         @ViewBuilder pages: @escaping () -> Pages,
+        selectedTabTitle: String? = nil,
         onRefresh: @escaping () async -> () = { }
     ) {
             self.header = header()
             self.labels = labels()
             self.pages = pages()
+            self.selectedTabTitle = selectedTabTitle
             self.onRefresh = onRefresh
             
             let count = labels().count
@@ -94,7 +99,18 @@ struct HeaderPageScrollView<Header: View, Pages: View>: View {
             .onAppear {
                 // Setting up Initial Tab Value
                 guard activeTab == nil else { return }
-                activeTab = labels.first?.title
+                activeTab = selectedTabTitle ?? labels.first?.title
+            }
+            .onChange(of: selectedTabTitle) { _, newValue in
+                guard let newValue,
+                      labels.contains(where: { $0.title == newValue }),
+                      activeTab != newValue else {
+                    return
+                }
+
+                withAnimation(.easeOut(duration: 0.25)) {
+                    activeTab = newValue
+                }
             }
         }
     }

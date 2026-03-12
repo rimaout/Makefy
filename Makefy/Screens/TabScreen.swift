@@ -12,22 +12,47 @@ enum SearchCategory: String, CaseIterable, Identifiable {
     var id: String { self.rawValue }
 }
 
+/// Payload emitted by child screens when a post succeeds.
+/// `offerProfileNavigation` is true only when posting was triggered from Home,
+/// so the banner can show "View in Profile" exclusively in that context.
+struct PostSuccessPayload {
+    let postType: PostType
+    let offerProfileNavigation: Bool
+}
+
 struct TabScreen: View {
+
+    // States used for Toast 
+    @State private var selectedTab: Tabs = .home
+    @State private var postSuccessPayload: PostSuccessPayload? = nil
+    @State private var showSuccessToast: Bool = false
+    @State private var requestedProfilePageTitle: String? = nil // This is used to request the Profile tab to open a specific page (Projects or Helpmes) when navigated to from the success toast action.
+
+    // Search State
     @State private var searchText = ""
     @State private var searchCategory: SearchCategory = .reuse
     @FocusState private var isSearchFocused: Bool
     
     var body: some View {
-        TabView {
-            Tab("Home", systemImage: "house") {
-                HomeScreen()
+        TabView(selection: $selectedTab) {
+            Tab("Home", systemImage: "house", value: .home) {
+                HomeScreen(onPostSuccess: { payload in
+                    postSuccessPayload = payload
+                    showSuccessToast = true
+                })
             }
             
-            Tab("Profile", systemImage: "person") {
-                ProfileScreen()
+            Tab("Profile", systemImage: "person", value: .profile) {
+                ProfileScreen(
+                    onPostSuccess: { payload in
+                        postSuccessPayload = payload
+                        showSuccessToast = true
+                    },
+                    requestedPageTitle: requestedProfilePageTitle
+                )
             }
             
-            Tab(role: .search) {
+            Tab("Search", systemImage: "magnifyingglass", value: .search, role: .search) {
                 // Pass the focus state down
                 SearchScreen(
                     searchText: $searchText,
@@ -37,6 +62,27 @@ struct TabScreen: View {
                 .searchable(text: $searchText, prompt: searchPrompt)
                 .focused($isSearchFocused) // Bind focus to the search bar
             }
+        }
+        // MARK: - Success Toast
+        .dynamicIslandToast(
+            isPresented: $showSuccessToast,
+            value: successToast,
+            action: postSuccessPayload?.offerProfileNavigation == true
+                ? ToastAction(label: "View in Profile") {
+                    requestedProfilePageTitle = postSuccessPayload?.postType == .helpme ? "Helpmes" : "Projects"
+                    selectedTab = .profile
+                }
+                : nil
+        )
+        .onChange(of: showSuccessToast) { _, isShowing in
+            if !isShowing { postSuccessPayload = nil }
+        }
+    }
+
+    private var successToast: Toast {
+        switch postSuccessPayload?.postType {
+        case .helpme: return .newHelpme
+        default:      return .newProject
         }
     }
     

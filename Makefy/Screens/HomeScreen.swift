@@ -11,6 +11,8 @@ struct HomeScreen: View {
     @EnvironmentObject var projectsDB: DataBaseManager
     @EnvironmentObject var userManager: UserManager
     
+    let onPostSuccess: ((PostSuccessPayload) -> Void)?
+    
     @State private var selectedCategory: HomeCategory = .explore
     @State private var selectedProject: ProjectModel?
     @State private var isShowingPolaroid = false
@@ -18,7 +20,8 @@ struct HomeScreen: View {
     @State private var activeNewPostAction: PostType?
         
     // MARK: - Initialization
-    init() {
+    init(onPostSuccess: ((PostSuccessPayload) -> Void)? = nil) {
+        self.onPostSuccess = onPostSuccess
         // Define your custom font size and weight here
         let font = UIFont.systemFont(ofSize: 16, weight: .semibold)
         // Apply it to the selected states of the segmented picker
@@ -92,13 +95,17 @@ struct HomeScreen: View {
         .fullScreenCover(item: $activeNewPostAction) { action in
             switch action {
             case .project:
-                NewProjectView()
-                    .environmentObject(projectsDB)
-                    .environmentObject(userManager)
+                NewProjectView(onSuccess: {
+                    onPostSuccess?(PostSuccessPayload(postType: .project, offerProfileNavigation: true))
+                })
+                .environmentObject(projectsDB)
+                .environmentObject(userManager)
             case .helpme:
-                NewHelpmeView()
-                    .environmentObject(projectsDB)
-                    .environmentObject(userManager)
+                NewHelpmeView(onSuccess: {
+                    onPostSuccess?(PostSuccessPayload(postType: .helpme, offerProfileNavigation: true))
+                })
+                .environmentObject(projectsDB)
+                .environmentObject(userManager)
             }
         }
     }

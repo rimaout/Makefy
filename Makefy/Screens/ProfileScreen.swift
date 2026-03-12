@@ -4,6 +4,9 @@ struct ProfileScreen: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
     @EnvironmentObject var userManager: UserManager
     
+    var onPostSuccess: ((PostSuccessPayload) -> Void)? = nil
+    var requestedPageTitle: String? = nil
+    
     @State private var selectedProject: ProjectModel?
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
@@ -15,29 +18,31 @@ struct ProfileScreen: View {
             
             // Layer 1
             NavigationStack(path: $path) {
-                HeaderPageScrollView() {
-                    RoundedRectangle(cornerRadius: 30, style: .continuous)
-                        .fill(.yellow.gradient)
-                        .frame(height: 250)
-                        .padding(15)
-                    
-                } labels: {
-                    
-                    PageLabel(title: "Projects", symbolImage: "hammer")
-                    PageLabel(title: "Helpmes",  symbolImage: "arrow.triangle.2.circlepath")
-                    
-                } pages: {
-                    
-                    HomeProjectGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
-                        .padding(.top, 7)
-                    
-                    HomeProjectGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
-                        .padding(.top, 7)
-                    
-                    
-                } onRefresh: {
-                    print("Refresh Data")
-                }
+                HeaderPageScrollView(
+                    header: {
+                        RoundedRectangle(cornerRadius: 30, style: .continuous)
+                            .fill(.yellow.gradient)
+                            .frame(height: 250)
+                            .padding(15)
+                    },
+                    labels: {
+                        PageLabel(title: "Projects", symbolImage: "hammer")
+                        PageLabel(title: "Helpmes",  symbolImage: "arrow.triangle.2.circlepath")
+                    },
+                    pages: {
+                        // Projects List
+                        HomeProjectGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                            .padding(.top, 7)
+                        
+                        // Helpmes List
+                        HomeProjectGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                            .padding(.top, 7)
+                    },
+                    selectedTabTitle: requestedPageTitle,
+                    onRefresh: {
+                        print("Refresh Data")
+                    }
+                )
                 .toolbar {
                     ToolbarNewPostMenu(activeAction: $activeNewPostAction)
                 }
@@ -70,13 +75,17 @@ struct ProfileScreen: View {
         .fullScreenCover(item: $activeNewPostAction) { action in
             switch action {
             case .project:
-                NewProjectView()
-                    .environmentObject(dataBaseManager)
-                    .environmentObject(userManager)
+                NewProjectView(onSuccess: {
+                    onPostSuccess?(PostSuccessPayload(postType: .project, offerProfileNavigation: false))
+                })
+                .environmentObject(dataBaseManager)
+                .environmentObject(userManager)
             case .helpme:
-                NewHelpmeView()
-                    .environmentObject(dataBaseManager)
-                    .environmentObject(userManager)
+                NewHelpmeView(onSuccess: {
+                    onPostSuccess?(PostSuccessPayload(postType: .helpme, offerProfileNavigation: false))
+                })
+                .environmentObject(dataBaseManager)
+                .environmentObject(userManager)
             }
         }
     }

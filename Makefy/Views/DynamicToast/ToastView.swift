@@ -8,16 +8,18 @@
 
 import SwiftUI
 
-private let deactivationTime = 3 // after 3 secend the tost will automaticaly disable it self
+private let deactivationTime = 3       // passive toast auto-dismiss (seconds)
+private let actionDeactivationTime = 6 // actionable toast auto-dismiss (seconds)
 
 extension View {
     @ViewBuilder
-    func dynamicIslandToast(isPresented: Binding<Bool>, value: Toast) -> some View {
+    func dynamicIslandToast(isPresented: Binding<Bool>, value: Toast, action: ToastAction? = nil) -> some View {
         self
-            .modifier (
+            .modifier(
                 DynamicIslandToastViewModifier(
                     isPresented: isPresented,
-                    value: value
+                    value: value,
+                    action: action
                 )
             )
     }
@@ -27,6 +29,7 @@ extension View {
 struct DynamicIslandToastViewModifier: ViewModifier {
     @Binding var isPresented: Bool
     var value: Toast
+    var action: ToastAction?
     
     @State private var overlayWindow: PassThroughWindow?
     @State private var overlayController: CustomHostingView?
@@ -40,8 +43,9 @@ struct DynamicIslandToastViewModifier: ViewModifier {
                 guard let overlayWindow else { return }
                 
                 if newValue {
-                    /// Setting Current Toast
+                    /// Setting Current Toast and its optional action
                     overlayWindow.toast = value
+                    overlayWindow.toastAction = action
                 }
                 
                 overlayWindow.isPresented = newValue
@@ -60,10 +64,11 @@ struct DynamicIslandToastViewModifier: ViewModifier {
                 }
             }
             
-            // MARK: - Auto-dismiss Timer after 3 seconsa
+            // MARK: - Auto-dismiss Timer (longer when an action is present)
             .task(id: isPresented) {
                 if isPresented {
-                    try? await Task.sleep(for: .seconds(deactivationTime))
+                    let delay = action != nil ? actionDeactivationTime : deactivationTime
+                    try? await Task.sleep(for: .seconds(delay))
                     isPresented = false
                 }
             }
@@ -115,9 +120,9 @@ struct ToastView: View {
             let dynamicIslandHeight: CGFloat = 36
             let topOffset: CGFloat = 11 + max((safeArea.top - 59), 0)
 
-            /// Expanded Properties
+            /// Expanded Properties — taller when there's an action button
             let expandedWidth = size.width - 20
-            let expandedHeight: CGFloat = 90
+            let expandedHeight: CGFloat = window.toastAction != nil ? 148 : 110
             let scaleX: CGFloat = isExpanded ? 1 : ( dynamicIslandwidth / expandedWidth )
             let scaleY: CGFloat = isExpanded ? 1 : ( dynamicIslandHeight / expandedHeight )
             
@@ -131,7 +136,7 @@ struct ToastView: View {
                             .frame(width: expandedWidth, height: expandedHeight)
                             .scaleEffect(x: scaleX, y: scaleY)
                     }
-                
+                    
                     .frame (
                         width:  isExpanded ? expandedWidth  : dynamicIslandwidth,
                         height: isExpanded ? expandedHeight : dynamicIslandHeight
@@ -163,37 +168,65 @@ struct ToastView: View {
     @ViewBuilder
     func ToastContent() -> some View {
         if let toast = window.toast {
-            HStack(spacing: 10) {
-                Image(systemName: toast.symbol)
-                    .font(toast.symbolFont)
-                    .foregroundStyle (toast.symbolForegroundStyle.0, toast.symbolForegroundStyle.1)
-                    .symbolEffect(.wiggle, options: .default.speed(1.5), value: isExpanded)
-                    .frame(width: 50)
-                
-                VStack(alignment: .leading, spacing: 4) {
-                    Spacer (minLength: 0)
+            VStack(spacing: 0) {
+                HStack(spacing: 10) {
+                    Image(systemName: toast.symbol)
+                        .font(toast.symbolFont)
+                        .foregroundStyle(toast.symbolForegroundStyle.0, toast.symbolForegroundStyle.1)
+                        .symbolEffect(.wiggle, options: .default.speed(1.5), value: isExpanded)
+                        .frame(width: 50)
+                        .padding(.top, 10)
                     
-                    Text (toast.title)
-                        .font(.callout)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(.white)
-                    
-                    Text (toast.message)
-                        .font(.caption)
-                        .foregroundStyle(.white.secondary)
+                    VStack(alignment: .leading, spacing: 4) {
+                        Spacer(minLength: 0)
+                        
+                        Text(toast.title)
+                            .font(.title3)
+                            .fontWeight(.semibold)
+                            .foregroundStyle(.white)
+                        
+                        Text(toast.message)
+                            .font(.callout)
+                            .foregroundStyle(.white.secondary)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .lineLimit(1)
                 }
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .padding(.bottom, 12)
-                .lineLimit(1)
+                .padding(.horizontal, 20)
+                .padding(.top, 8)
+                
+                // MARK: - Optional Action Button
+                if let toastAction = window.toastAction {
+                    Button {
+                        toastAction.handler()
+                        window.isPresented = false
+                    } label: {
+                        HStack(spacing: 8) {
+                            Image(systemName: "person.crop.circle.fill")
+                                .font(.footnote)
+                            Text(toastAction.label)
+                                .font(.footnote)
+                                .fontWeight(.semibold)
+                            Image(systemName: "chevron.right")
+                                .font(.caption2.weight(.bold))
+                        }
+                        .foregroundStyle(.black)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 9)
+                        .background(.white, in: Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 14)
+                    .padding(.bottom, 0)
+                }
             }
-            .padding(.horizontal, 20)
+            .padding(.bottom, 20)
             .compositingGroup()
             .blur(radius: isExpanded ? 0 : 5)
-            .opacity(isExpanded ? 1: 0)
+            .opacity(isExpanded ? 1 : 0)
         }
     }
-    
-    
+     
     var isExpanded: Bool {
         window.isPresented
     }

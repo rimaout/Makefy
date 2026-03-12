@@ -8,6 +8,16 @@
 
 import SwiftUI
 
+/// An optional tappable action that can be attached to a Toast.
+struct ToastAction {
+    let label: String
+    let handler: () -> Void
+    init(label: String, handler: @escaping () -> Void) {
+        self.label = label
+        self.handler = handler
+    }
+}
+
 struct Toast {
     private(set) var id: String = UUID().uuidString
     var symbol: String
@@ -18,32 +28,32 @@ struct Toast {
     var message: String
     
     static var newProject: Toast {
-        Toast (
+        Toast(
             symbol: "checkmark.seal.fill",
             symbolFont: .system(size: 35),
             symbolForegroundStyle: (.white, .green),
-            title: "New Project Posted!",
-            message: "Your succesfuly posted a new Project"
+            title: "Project Posted!",
+            message: "Your project was successfully posted."
         )
     }
     
     static var newHelpme: Toast {
-        Toast (
+        Toast(
             symbol: "checkmark.seal.fill",
             symbolFont: .system(size: 35),
             symbolForegroundStyle: (.white, .green),
-            title: "New Helpme Posted!",
-            message: "Your succesfuly posted a new Helpme"
+            title: "Helpme Posted!",
+            message: "Your helpme was successfully posted."
         )
     }
     
     static var missingField: Toast {
-        Toast (
+        Toast(
             symbol: "xmark.seal.fill",
             symbolFont: .system(size: 35),
             symbolForegroundStyle: (.white, .red),
             title: "Missing Fields!",
-            message: "The field in red shoud not be empty"
+            message: "Fields highlighted in red cannot be empty."
         )
     }
 }
