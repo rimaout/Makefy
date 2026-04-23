@@ -35,7 +35,7 @@ struct NewProjectView: View {
     @State private var selectedUIImages: [UIImage] = []            // We need this format to actually save the images to our database or server.
     @State private var isKeyboardVisible: Bool = false
     
-    let titleLimit = 20
+    let titleLimit = 22
     let descriptionLimit = 2000
     
     var body: some View {
