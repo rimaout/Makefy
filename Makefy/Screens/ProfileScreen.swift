@@ -11,6 +11,18 @@ struct ProfileScreen: View {
     @State private var isShowingPolaroid = false
     @State private var path = NavigationPath()
     @State private var activeNewPostAction: PostType?
+
+    private var activeUser: UserModel {
+        userManager.activeUser
+    }
+
+    private var userProjects: [ProjectModel] {
+        dataBaseManager.getUserProjects(user: activeUser)
+    }
+
+    private var userHelpmes: [ProjectModel] {
+        dataBaseManager.getUserHelpmes(user: activeUser)
+    }
     
     
     var body: some View {
@@ -20,9 +32,11 @@ struct ProfileScreen: View {
             NavigationStack(path: $path) {
                 HeaderPageScrollView(
                     header: {
-                        RoundedRectangle(cornerRadius: 30, style: .continuous)
-                            .fill(.yellow.gradient)
-                            .frame(height: 250)
+                        ProfileHeaderView(
+                            user: activeUser,
+                            projectCount: userProjects.count,
+                            helpmeCount: userHelpmes.count
+                        )
                             .padding(15)
                     },
                     labels: {
@@ -31,11 +45,11 @@ struct ProfileScreen: View {
                     },
                     pages: {
                         // Projects List
-                        ProfileGridView(projectList: dataBaseManager.getUserProjects(user: userManager.activeUser), kind: .projects, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                        ProfileGridView(projectList: userProjects, kind: .projects, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                             .padding(.top, 7)
                         
                         // Helpmes List
-                        ProfileGridView(projectList: dataBaseManager.getUserHelpmes(user: userManager.activeUser), kind: .helpmes, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
+                        ProfileGridView(projectList: userHelpmes, kind: .helpmes, selectedProject: $selectedProject, isShowingPolaroid: $isShowingPolaroid, path: $path)
                             .padding(.top, 7)
                     },
                     selectedTabTitle: requestedPageTitle,
