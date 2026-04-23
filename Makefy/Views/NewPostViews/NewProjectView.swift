@@ -5,7 +5,7 @@ import UIKit
 struct NewProjectView: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
     @EnvironmentObject var userManager: UserManager
-    @Environment(\..dismiss) var dismiss
+    @Environment(\.dismiss) var dismiss
     
     /// Called after the post is saved and the sheet is dismissed.
     var onSuccess: (() -> Void)? = nil
@@ -33,6 +33,7 @@ struct NewProjectView: View {
     @State private var selectedPhotoItems: [PhotosPickerItem] = [] // We use these to asynchronously download the actual heavy image data.
     @State private var selectedImages: [Image] = []                // We use these to display the photos on the screen with modifiers like .resizable().
     @State private var selectedUIImages: [UIImage] = []            // We need this format to actually save the images to our database or server.
+    @State private var isKeyboardVisible: Bool = false
     
     let titleLimit = 20
     let descriptionLimit = 2000
@@ -134,6 +135,25 @@ struct NewProjectView: View {
                     .fontWeight(.bold)
                     .opacity(isFormValid ? 1.0 : 0.5)   // Disabled look
                 }
+
+                ToolbarItemGroup(placement: .keyboard) {
+                    Spacer()
+                    Button {
+                        dismissKeyboard()
+                    } label: {
+                        Label("Hide Keyboard", systemImage: "keyboard.chevron.compact.down")
+                    }
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    isKeyboardVisible = true
+                }
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                withAnimation(.easeInOut(duration: 0.2)) {
+                    isKeyboardVisible = false
+                }
             }
             // MARK: - Toast Modifier
             .dynamicIslandToast(isPresented: $showToast, value: .missingField)
@@ -150,6 +170,10 @@ struct NewProjectView: View {
                 }
             }
         }
+    }
+
+    private func dismissKeyboard() {
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
     }
 }
 
