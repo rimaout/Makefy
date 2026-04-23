@@ -21,6 +21,7 @@ struct SearchScreen: View {
     @State private var sortOption: SortOption = .mostRecent
     @State private var visibilityFilter: VisibilityFilter = .everyone
     @State private var isShowingFilters = false
+    @State private var isKeyboardVisible = false
     
     var body: some View {
         NavigationStack() {
@@ -70,16 +71,20 @@ struct SearchScreen: View {
                         .padding(.trailing, 16)
                         .ignoresSafeArea()
                 }
-
+            }
+            .safeAreaInset(edge: .bottom) {
                 // - Category Picker
                 CategoryPicker(selectedCategory: $searchCategory)
-                    .opacity(isSearching ? 0 : 1)
-                    .offset(y: isSearching ? 100 : 0)
-                    .allowsHitTesting(!isSearching)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottom)
-                    .padding(.bottom, 20)
+                    .padding(.bottom, isKeyboardVisible ? 55 : 20)
+                    .animation(.easeInOut(duration: 0.2), value: isKeyboardVisible)
+                    .background(Color.clear)
             }
-            .ignoresSafeArea(.keyboard)
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+                isKeyboardVisible = true
+            }
+            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+                isKeyboardVisible = false
+            }
 
             // - Navigation to Project Detail
             .fullScreenCover(item: $presentedProject) { project in
