@@ -13,6 +13,7 @@ struct NewProjectView: View {
     // MARK: - Toast Alert State
     @State private var showToast: Bool = false
     @State private var showValidationErrors: Bool = false // Tracks if we should highlight empty fields
+    @State private var showDismissConfirmation: Bool = false
     
     // MARK: - Form State
     @State private var titleText: String = ""
@@ -97,7 +98,9 @@ struct NewProjectView: View {
             // MARK: Control Buttons
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        showDismissConfirmation = true
+                    }
                 }
                 
                 ToolbarItem(placement: .topBarTrailing) {
@@ -144,6 +147,14 @@ struct NewProjectView: View {
                         Label("Hide Keyboard", systemImage: "keyboard.chevron.compact.down")
                     }
                 }
+            }
+            .alert("Discard changes?", isPresented: $showDismissConfirmation) {
+                Button("Keep Editing", role: .cancel) {}
+                Button("Discard", role: .destructive) {
+                    dismiss()
+                }
+            } message: {
+                Text("If you leave now, everything you entered so far will be lost.")
             }
             .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
                 withAnimation(.easeInOut(duration: 0.2)) {
