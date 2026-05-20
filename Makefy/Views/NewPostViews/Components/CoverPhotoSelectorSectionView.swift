@@ -81,7 +81,7 @@ struct CoverPhotoSelectorSection: View {
     
     // MARK: Cover Image (index 0)
     private var coverImageSlot: some View {
-        imageCell(index: 0, cornerRadius: 24, height: 240)
+        imageCell(index: 0, cornerRadius: 24, height: 240, jiggleIntensity: 0.45)
     }
     
     // MARK: Grid (indices 1 … 4)
@@ -102,8 +102,9 @@ struct CoverPhotoSelectorSection: View {
     /// Renders one photo slot with clip shape, badge, jiggle, and mode‑aware gestures.
     /// - Parameters `height` and `aspectRatio` are mutually exclusive:
     ///   pass one for the cover slot, the other for grid slots.
+    /// - Parameter jiggleIntensity scales the wobble amplitude — lower for larger images.
     @ViewBuilder
-    private func imageCell(index: Int, cornerRadius: CGFloat, height: CGFloat? = nil, aspectRatio: CGFloat? = nil) -> some View {
+    private func imageCell(index: Int, cornerRadius: CGFloat, height: CGFloat? = nil, aspectRatio: CGFloat? = nil, jiggleIntensity: CGFloat = 0.7) -> some View {
         // Common visual base shared by both gesture branches
         let base = Group {
             if let height = height {
@@ -128,7 +129,7 @@ struct CoverPhotoSelectorSection: View {
                 badgeView(index: index)
             }
         }
-        .jiggle(isActive: isEditingImages, index: index)
+        .jiggle(isActive: isEditingImages, intensity: jiggleIntensity)
         
         // Branch gesture modifiers: drag‑drop in edit mode, long‑press to enter it
         if isEditingImages {
@@ -261,38 +262,84 @@ struct CoverPhotoSelectorSection: View {
 }
 
 // MARK: - Jiggle Animation
-/// Replicates the iOS Home Screen "dancing" wobble.
-/// Uses a per‑instance `@State` toggle driven by a `Task` that toggles every 150 ms.
-/// Every cell gets its own `ViewModifier` instance so `@State` is isolated.
+/// Replicates the iOS Home Screen pendulum wobble.
+///
+/// Two completely independent animations run at different tempos:
+/// - **Pendulum rotation** around a top‑shifted anchor (0.5, 0.1).
+/// - **Vertical bounce** on a separate `.repeatForever` cycle.
+/// Because the rotation and bounce durations never align, the two motions
+/// drift in and out of phase — exactly how the real SpringBoard behaves.
+///
+/// Every cell gets unique randomised amplitudes and speeds (generated at init)
+/// so no two icons ever move identically.
 struct JiggleEffect: ViewModifier {
     let isActive: Bool
-    let index: Int
+    let intensity: CGFloat
     
-    /// Oscillates each frame to drive the rotation animation.
-    @State private var toggle = false
+    // Stable random parameters — computed once per modifier instance
+    private let rotationDuration: Double
+    private let bounceDuration: Double
+    private let rotationAngle: Double
+    private let bounceOffset: CGFloat
     
-    /// Pre‑defined angles so each cell wobbles at a slightly different amplitude.
-    private let angles: [Double] = [1.5, -1.5, 2.0, -2.0, 1.8]
+    /// Toggled from `false` → `true` with a tiny random delay to break
+    /// identical start phases across the grid.
+    @State private var isAnimating = false
+    
+    init(isActive: Bool, intensity: CGFloat = 1.0) {
+        self.isActive = isActive
+        self.intensity = intensity
+        
+        let scale = Double.random(in: 0.85...1.15)
+        rotationDuration = 0.12 * scale
+        bounceDuration   = 0.16 * scale
+        // Base range scaled by intensity — larger images use lower intensity
+        rotationAngle    = Double.random(in: 0.2...0.45) * Double(intensity)
+        bounceOffset     = CGFloat.random(in: 0.2...0.45) * intensity
+    }
     
     func body(content: Content) -> some View {
-        let angle = angles[index % angles.count]
         content
-            .rotationEffect(.degrees(isActive ? (toggle ? angle : -angle) : 0))
-            .animation(.easeInOut(duration: 0.15), value: toggle)
-            .task(id: isActive) {
+            .geometryGroup()
+            // Pendulum rotation — anchor near the top edge so the bottom sweeps
+            .rotationEffect(
+                .degrees(isActive ? (isAnimating ? rotationAngle : -rotationAngle) : 0),
+                anchor: .init(x: 0.5, y: 0.1)
+            )
+            .animation(
+                isActive
+                    ? .easeInOut(duration: rotationDuration).repeatForever(autoreverses: true)
+                    : .easeOut(duration: 0.15),
+                value: isAnimating
+            )
+            // Vertical bounce — completely decoupled from the rotation cycle
+            .offset(y: isActive ? (isAnimating ? bounceOffset : -bounceOffset) : 0)
+            .animation(
+                isActive
+                    ? .easeInOut(duration: bounceDuration).repeatForever(autoreverses: true)
+                    : .easeOut(duration: 0.15),
+                value: isAnimating
+            )
+            .onAppear {
                 guard isActive else { return }
-                // Stagger start so cells don't all wiggle in unison
-                try? await Task.sleep(nanoseconds: UInt64(index) * 30_000_000)
-                while !Task.isCancelled && isActive {
-                    try? await Task.sleep(nanoseconds: 150_000_000)
-                    toggle.toggle()
+                DispatchQueue.main.asyncAfter(deadline: .now() + Double.random(in: 0...0.05)) {
+                    isAnimating = true
+                }
+            }
+            .onChange(of: isActive) { _, newValue in
+                if newValue {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + Double.random(in: 0...0.05)) {
+                        isAnimating = true
+                    }
+                } else {
+                    isAnimating = false
                 }
             }
     }
 }
 
 extension View {
-    func jiggle(isActive: Bool, index: Int) -> some View {
-        modifier(JiggleEffect(isActive: isActive, index: index))
+    func jiggle(isActive: Bool, intensity: CGFloat = 1.0) -> some View {
+        modifier(JiggleEffect(isActive: isActive, intensity: intensity))
     }
 }
