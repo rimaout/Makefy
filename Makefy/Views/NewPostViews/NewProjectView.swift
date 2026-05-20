@@ -61,15 +61,17 @@ struct NewProjectView: View {
 
                 // MARK: - Title Section
                 TitleInputSection(
+                    postType: .project,
                     title: $titleText,
-                    limit: titleLimit,
+                    lenghtLimit: titleLimit,
                     showError: showValidationErrors && titleText.isEmpty
                 )
                 
                 // MARK: - Description Section
                 DescriptionInputSection(
+                    postType: .project,
                     descriptionText: $descriptionText,
-                    limit: descriptionLimit,
+                    lenghtLimit: descriptionLimit,
                     showError: showValidationErrors && descriptionText.isEmpty
                 )
                 
@@ -81,13 +83,15 @@ struct NewProjectView: View {
                 
                 // MARK: - Materials Section
                 MaterialsInputSection(
+                    postType: .project,
                     materials: $reusedMaterials,
                     showError: showValidationErrors && reusedMaterials.isEmpty
                 )
                 
                 // MARK: - Tools Section
                 ToolsInputSection(
-                    tools: $usedTools
+                    tools: $usedTools,
+                    showError: false    // Tools are optional, so we never show an error for this field
                 )
             }
             
@@ -188,107 +192,6 @@ struct NewProjectView: View {
     }
 }
 
-// MARK: - Title Input Section
-fileprivate struct TitleInputSection: View {
-    @Binding var title: String
-    let limit: Int
-    var showError: Bool // Receives the validation state
-    
-    @State private var showInfoAlert: Bool = false
-    
-    var body: some View {
-        Section {
-            HStack {
-                TextField("e.g., Plant Pot", text: $title)
-                    .font(.body)
-                    .onChange(of: title) { oldTitle, newTitle in
-                        if newTitle.count > limit {
-                            title = String(newTitle.prefix(limit))
-                        }
-                    }
-                
-                Button {
-                    showInfoAlert = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(.secondary)
-                }
-                .buttonStyle(.plain)
-            }
-            // Red tint if there is an error (using standard cell background with an animated overlay)
-            .listRowBackground(
-                Color(uiColor: .secondarySystemGroupedBackground)
-                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: showError)
-            )
-        } header: {
-            Text("Title")
-        } footer: {
-            HStack {
-                Spacer()
-                Text("\(title.count)/\(limit)")
-                    .foregroundColor(title.count == limit ? .red : .secondary)
-            }
-        }
-        .alert("Project Title", isPresented: $showInfoAlert) {
-            Button("Got It", role: .cancel) { }
-        } message: {
-            Text("A title should be the name of the object you have created. For example, if you have created a plant pot, you should write Pot or Vase.")
-        }
-    }
-}
-
-// MARK: - Description Input Section
-fileprivate struct DescriptionInputSection: View {
-    @Binding var descriptionText: String
-    let limit: Int
-    var showError: Bool // Receives the validation state
-    
-    @State private var showInfoAlert: Bool = false
-    
-    var body: some View {
-        Section {
-            HStack(alignment: .top) {
-                TextField("Explain what you made, the materials you reused, and the tools you needed...", text: $descriptionText, axis: .vertical)
-                    .lineLimit(5...15)
-                    .onChange(of: descriptionText) { oldDesc, newDesc in
-                        if newDesc.count > limit {
-                            descriptionText = String(newDesc.prefix(limit))
-                        }
-                    }
-                
-                Button {
-                    showInfoAlert = true
-                } label: {
-                    Image(systemName: "info.circle")
-                        .foregroundStyle(.secondary)
-                        .padding(.top, 1)
-                }
-                .buttonStyle(.plain)
-            }
-            // Red tint if there is an error
-            .listRowBackground(
-                Color(uiColor: .secondarySystemGroupedBackground)
-                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: showError)
-            )
-        } header: {
-            Text("Description")
-        } footer: {
-            HStack {
-                Spacer()
-                Text("\(descriptionText.count)/\(limit)")
-                    .foregroundColor(descriptionText.count == limit ? .red : .secondary)
-            }
-        }
-        .alert("Project Description", isPresented: $showInfoAlert) {
-            Button("Got It", role: .cancel) { }
-        } message: {
-            Text("Here you should describe what you have created and how you reused the object to create this. If you have used particular tools, please mention them.")
-        }
-    }
-}
-
 // MARK: - Object Built Section
 fileprivate struct ObjectBuiltSection: View {
     @Binding var builtObject: String
@@ -314,191 +217,6 @@ fileprivate struct ObjectBuiltSection: View {
             )
         } footer: {
             Text("This helps others find your project when they are looking to build a similar item.")
-        }
-    }
-}
-
-// MARK: - Materials Tag Input Section
-fileprivate struct MaterialsInputSection: View {
-
-    @Binding var materials: [String]
-    @State private var newMaterial: String = ""
-    var showError: Bool // Receives the validation state
-    
-    var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
-                // - The Input Row
-                HStack {
-                    TextField("e.g., Glass Jar, Wood Scrap...", text: $newMaterial)
-                        .font(.body)
-                        .onSubmit {
-                            addMaterial() // Add the tag by pressing "return" on the keyboard
-                        }
-                    
-                    // - The Add Button
-                    Button {
-                        addMaterial()
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                            // Button lights up blue when they type something!
-                            .foregroundColor(newMaterial.isEmpty ? .secondary : .accentColor)
-                    }
-                    .disabled(newMaterial.isEmpty)
-                    .buttonStyle(.plain)
-                }
-                
-                // - The Visual Tags
-                if !materials.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(materials, id: \.self) { material in
-                                HStack(spacing: 4) {
-                                    Text(material)
-                                        .font(.subheadline)
-                                    
-                                    Button {
-                                        removeMaterial(material)
-                                    } label: {
-                                        Image(systemName: "xmark.circle.fill")
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                                .padding(.vertical, 6)
-                                .padding(.horizontal, 10)
-                                
-                                // Creates a subtle blue background bubble
-                                .background(Color.accentColor.opacity(0.1))
-                                .clipShape(Capsule())
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, 4)
-            // Red tint if there is an error
-            .listRowBackground(
-                Color(uiColor: .secondarySystemGroupedBackground)
-                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: showError)
-            )
-            
-        } header: {
-            Text("Items Reused")
-        } footer: {
-            Text("Add each item you reused. This powers the search engine so others can find your project when looking to reuse similar items!")
-        }
-    }
-    
-    // MARK: - Tag Logic
-    private func addMaterial() {
-        // Removes accidental spaces at the beginning or end
-        let trimmed = newMaterial.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            
-            // Prevents empty tags or duplicate tags
-            if !trimmed.isEmpty && !materials.contains(trimmed) {
-                materials.append(trimmed)
-            }
-            
-            newMaterial = ""
-        }
-    }
-    
-    private func removeMaterial(_ material: String) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            materials.removeAll { $0 == material }
-        }
-    }
-}
-
-// MARK: - Tools Tag Input Section
-fileprivate struct ToolsInputSection: View {
-    @Binding var tools: [String]
-    
-    @State private var newTool: String = ""
-    
-    var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
-                // - The Input Row
-                HStack {
-                    TextField("e.g., Power Drill, Hot Glue...", text: $newTool)
-                        .font(.body)
-                        .onSubmit {
-                            addTool()
-                        }
-                    
-                    Button {
-                        addTool()
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                            .foregroundColor(newTool.isEmpty ? .secondary : .accentColor)
-                    }
-                    .disabled(newTool.isEmpty)
-                    .buttonStyle(.plain)
-                }
-                
-                // - The Visual Tags (Chips)
-                if !tools.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(tools, id: \.self) { tool in
-                                HStack(spacing: 4) {
-                                    Text(tool)
-                                        .font(.subheadline)
-                                    
-                                    Button {
-                                        removeTool(tool)
-                                    } label: {
-                                        Image(systemName: "xmark.circle.fill")
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                                .padding(.vertical, 6)
-                                .padding(.horizontal, 10)
-                                
-                                // Creates a subtle blue background bubble
-                                .background(Color.accentColor.opacity(0.1))
-                                .clipShape(Capsule())
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, 4)
-            // Tools are optional in your validation logic, so no red tint error state is added here!
-            
-        } header: {
-            Text("Tools Used")
-        } footer: {
-            Text("List the tools required for this project so others know what equipment they need.")
-        }
-    }
-    
-    // MARK: - Tag Logic
-    private func addTool() {
-        // Removes accidental spaces at the beginning or end
-        let trimmed = newTool.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        // Prevents empty tags or duplicate tags
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            if !trimmed.isEmpty && !tools.contains(trimmed) {
-                tools.append(trimmed)
-            }
-            
-            newTool = ""
-        }
-    }
-    
-    private func removeTool(_ tool: String) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            tools.removeAll { $0 == tool }
         }
     }
 }

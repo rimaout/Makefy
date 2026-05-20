@@ -1,11 +1,5 @@
 import SwiftUI
 
-enum PostType: String, Identifiable {
-    case project
-    case helpme
-    
-    var id: String { self.rawValue }
-}
 struct ToolbarNewPostMenu: ToolbarContent {
     @Binding var activeAction: PostType?
     

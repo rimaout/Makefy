@@ -58,24 +58,26 @@ struct NewHelpmeView: View {
                 
                 // MARK: - Title Section
                 TitleInputSection(
+                    postType: .helpme,
                     title: $titleText,
-                    limit: titleLimit,
+                    lenghtLimit: titleLimit,
                     showError: showValidationErrors && titleText.isEmpty
                 )
                 
                 // MARK: - Materials Section
                 MaterialsInputSection(
+                    postType: .helpme,
                     materials: $reusedMaterials,
                     showError: showValidationErrors && reusedMaterials.isEmpty
                 )
                 
                 // MARK: - Description Section
                 DescriptionInputSection(
+                    postType: .helpme,
                     descriptionText: $descriptionText,
-                    limit: descriptionLimit,
+                    lenghtLimit: descriptionLimit,
                     showError: showValidationErrors && descriptionText.isEmpty
                 )
-                
             }
             
             // MARK: Page Title
@@ -170,175 +172,5 @@ struct NewHelpmeView: View {
 
     private func dismissKeyboard() {
         UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-    }
-}
-
-// MARK: - Title Input Section
-fileprivate struct TitleInputSection: View {
-    @Binding var title: String
-    let limit: Int
-    var showError: Bool // Receives the validation state
-    
-    var body: some View {
-        Section {
-            HStack {
-                TextField("e.g., Plant Pot", text: $title)
-                    .font(.body)
-                    .onChange(of: title) { oldTitle, newTitle in
-                        if newTitle.count > limit {
-                            title = String(newTitle.prefix(limit))
-                        }
-                    }
-            }
-            // Red tint if there is an error (using standard cell background with an animated overlay)
-            .listRowBackground(
-                Color(uiColor: .secondarySystemGroupedBackground)
-                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: showError)
-            )
-        } header: {
-            Text("Title")
-                .foregroundColor(.secondary)
-        } footer: {
-            HStack {
-                Spacer()
-                Text("\(title.count)/\(limit)")
-                    .foregroundColor(title.count == limit ? .red : .secondary)
-            }
-        }
-    }
-}
-
-// MARK: - Description Input Section
-fileprivate struct DescriptionInputSection: View {
-    @Binding var descriptionText: String
-    let limit: Int
-    var showError: Bool // Receives the validation state
-    
-    var body: some View {
-        Section {
-            HStack(alignment: .top) {
-                TextField("Explain what you want to reuse, so that your friends can give you new ideas", text: $descriptionText, axis: .vertical)
-                    .lineLimit(5...15)
-                    .onChange(of: descriptionText) { oldDesc, newDesc in
-                        if newDesc.count > limit {
-                            descriptionText = String(newDesc.prefix(limit))
-                        }
-                    }
-            }
-            // Red tint if there is an error
-            .listRowBackground(
-                Color(uiColor: .secondarySystemGroupedBackground)
-                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: showError)
-            )
-        } header: {
-            Text("Description")
-                .foregroundColor(.secondary)
-        } footer: {
-            HStack {
-                Spacer()
-                Text("\(descriptionText.count)/\(limit)")
-                    .foregroundColor(descriptionText.count == limit ? .red : .secondary)
-            }
-        }
-    }
-}
-
-// MARK: - Materials Tag Input Section
-fileprivate struct MaterialsInputSection: View {
-
-    @Binding var materials: [String]
-    @State private var newMaterial: String = ""
-    var showError: Bool // Receives the validation state
-    
-    var body: some View {
-        Section {
-            VStack(alignment: .leading, spacing: 12) {
-                // - The Input Row
-                HStack {
-                    TextField("Add the items you would like to reuse", text: $newMaterial)
-                        .font(.body)
-                        .onSubmit {
-                            addMaterial() // Add the tag by pressing "return" on the keyboard
-                        }
-                    
-                    // - The Add Button
-                    Button {
-                        addMaterial()
-                    } label: {
-                        Image(systemName: "plus.circle.fill")
-                            .font(.title3)
-                            // Button lights up blue when they type something!
-                            .foregroundColor(newMaterial.isEmpty ? .secondary : .accentColor)
-                    }
-                    .disabled(newMaterial.isEmpty)
-                    .buttonStyle(.plain)
-                }
-                
-                // - The Visual Tags
-                if !materials.isEmpty {
-                    ScrollView(.horizontal, showsIndicators: false) {
-                        HStack(spacing: 8) {
-                            ForEach(materials, id: \.self) { material in
-                                HStack(spacing: 4) {
-                                    Text(material)
-                                        .font(.subheadline)
-                                    
-                                    Button {
-                                        removeMaterial(material)
-                                    } label: {
-                                        Image(systemName: "xmark.circle.fill")
-                                            .foregroundStyle(.secondary)
-                                    }
-                                    .buttonStyle(.plain)
-                                }
-                                .padding(.vertical, 6)
-                                .padding(.horizontal, 10)
-                                
-                                // Creates a subtle blue background bubble
-                                .background(Color.accentColor.opacity(0.1))
-                                .clipShape(Capsule())
-                            }
-                        }
-                    }
-                }
-            }
-            .padding(.vertical, 4)
-            // Red tint if there is an error
-            .listRowBackground(
-                Color(uiColor: .secondarySystemGroupedBackground)
-                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: showError)
-            )
-            
-        } header: {
-            Text("Items to Reuse")
-                .foregroundColor(.secondary)
-        } footer: {
-            
-        }
-    }
-    
-    // MARK: - Tag Logic
-    private func addMaterial() {
-        // Removes accidental spaces at the beginning or end
-        let trimmed = newMaterial.trimmingCharacters(in: .whitespacesAndNewlines)
-        
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            
-            // Prevents empty tags or duplicate tags
-            if !trimmed.isEmpty && !materials.contains(trimmed) {
-                materials.append(trimmed)
-            }
-            
-            newMaterial = ""
-        }
-    }
-    
-    private func removeMaterial(_ material: String) {
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            materials.removeAll { $0 == material }
-        }
     }
 }
