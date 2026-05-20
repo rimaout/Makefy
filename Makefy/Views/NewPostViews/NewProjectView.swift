@@ -80,13 +80,14 @@ struct NewProjectView: View {
                     showError: step1ShowErrors && selectedImages.isEmpty
                 )
             }
-            .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
+            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
             .listRowBackground(
                 Color(uiColor: selectedImages.isEmpty ? .secondarySystemGroupedBackground : .clear)
                     .overlay(Color.red.opacity(step1ShowErrors && selectedImages.isEmpty ? 0.2 : 0.0))
                     .animation(.easeInOut(duration: 0.5), value: step1ShowErrors && selectedImages.isEmpty)
             )
         }
+        .scrollDisabled(true)
         .navigationTitle("Photos (1/3)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
