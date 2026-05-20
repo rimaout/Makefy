@@ -63,23 +63,19 @@ struct NewHelpmeView: View {
     
     // MARK: - Step 1: Photos
     private var step1View: some View {
-        Form {
-            Section {
-                CoverPhotoSelectorSection(
-                    selectedPhotoItems: $selectedPhotoItems,
-                    selectedImages: $selectedImages,
-                    selectedUIImages: $selectedUIImages,
-                    showError: step1ShowErrors && selectedImages.isEmpty
-                )
-            }
-            .listRowBackground(
-                Color(uiColor: selectedImages.isEmpty ? .secondarySystemGroupedBackground : .clear)
-                    .overlay(Color.red.opacity(step1ShowErrors && selectedImages.isEmpty ? 0.2 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: step1ShowErrors && selectedImages.isEmpty)
+        ZStack(alignment: .top) {
+            Color(uiColor: .systemGroupedBackground)
+                .ignoresSafeArea()
+                .overlay(Color.red.opacity(step1ShowErrors && selectedImages.isEmpty ? 0.2 : 0.0))
+                .animation(.easeInOut(duration: 0.5), value: step1ShowErrors && selectedImages.isEmpty)
+            
+            CoverPhotoSelectorSection(
+                selectedPhotoItems: $selectedPhotoItems,
+                selectedImages: $selectedImages,
+                selectedUIImages: $selectedUIImages,
+                showError: step1ShowErrors && selectedImages.isEmpty
             )
-            .listRowInsets(EdgeInsets(top: 0, leading: 0, bottom: 0, trailing: 0))
         }
-        .scrollDisabled(true)
         .navigationTitle("Photos (1/2)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {

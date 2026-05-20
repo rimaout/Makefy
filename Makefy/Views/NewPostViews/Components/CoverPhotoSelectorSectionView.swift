@@ -11,23 +11,24 @@ struct CoverPhotoSelectorSection: View {
     var body: some View {
         Group {
             if selectedImages.isEmpty {
-                //MARK: Empty State: Big Placeholder
+                //MARK: Empty State: Centered Vertical Card
                 PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
-                    RoundedRectangle(cornerRadius: 16)
-                        .fill(Color.clear)
-                        .frame(height: 250)
+                    RoundedRectangle(cornerRadius: 24)
+                        .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                        .frame(height:440)
                         .overlay {
-                            VStack(spacing: 12) {
+                            VStack(spacing: 16) {
                                 Image(systemName: "photo.on.rectangle.angled")
-                                    .font(.system(size: 32))
+                                    .font(.system(size: 40))
                                 Text("Add Photos")
                                     .font(.headline)
                             }
-                            // Tint the icon and text red when there is an error
                             .foregroundStyle(showError ? .red : Color.accentColor)
                         }
-                        .animation(.easeInOut(duration: 0.5), value: showError) // Ensure the transition is smooth
+                        .animation(.easeInOut(duration: 0.5), value: showError)
                 }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+                .padding(.horizontal, 24)
             } else {
                 //MARK: Populated State: Cover + Grid
                 VStack(alignment: .leading, spacing: 12) {
@@ -93,6 +94,7 @@ struct CoverPhotoSelectorSection: View {
                         }
                     }
                 }
+                .padding(.horizontal, 20)
             }
         }
         .onChange(of: selectedPhotoItems) { oldItems, newItems in
