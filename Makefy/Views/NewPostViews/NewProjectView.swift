@@ -41,6 +41,7 @@ struct NewProjectView: View {
     @State private var selectedPhotoItems: [PhotosPickerItem] = []
     @State private var selectedImages: [Image] = []
     @State private var selectedUIImages: [UIImage] = []
+    @State private var isEditingImages = false
     
     let titleLimit = 22
     let descriptionLimit = 2000
@@ -76,32 +77,52 @@ struct NewProjectView: View {
                 .ignoresSafeArea()
                 .overlay(Color.red.opacity(step1ShowErrors && selectedImages.isEmpty ? 0.2 : 0.0))
                 .animation(.easeInOut(duration: 0.5), value: step1ShowErrors && selectedImages.isEmpty)
+                .contentShape(Rectangle())
+                .onTapGesture {
+                    if isEditingImages {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isEditingImages = false
+                        }
+                    }
+                }
             
             CoverPhotoSelectorSection(
                 selectedPhotoItems: $selectedPhotoItems,
                 selectedImages: $selectedImages,
                 selectedUIImages: $selectedUIImages,
+                isEditingImages: $isEditingImages,
                 showError: step1ShowErrors && selectedImages.isEmpty
             )
         }
         .navigationTitle("Photos (1/3)")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
-            ToolbarItem(placement: .topBarLeading) {
-                Button("Cancel") {
-                    showDismissConfirmation = true
+            if !isEditingImages {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Cancel") {
+                        showDismissConfirmation = true
+                    }
                 }
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Next") {
-                    if !selectedImages.isEmpty {
-                        path.append(ProjectCreationStep.step2)
-                    } else {
-                        triggerError(step: 1)
+                if isEditingImages {
+                    Button("Done") {
+                        withAnimation(.easeInOut(duration: 0.2)) {
+                            isEditingImages = false
+                        }
                     }
+                    .fontWeight(.bold)
+                } else {
+                    Button("Next") {
+                        if !selectedImages.isEmpty {
+                            path.append(ProjectCreationStep.step2)
+                        } else {
+                            triggerError(step: 1)
+                        }
+                    }
+                    .fontWeight(.bold)
+                    .opacity(!selectedImages.isEmpty ? 1.0 : 0.5)
                 }
-                .fontWeight(.bold)
-                .opacity(!selectedImages.isEmpty ? 1.0 : 0.5)
             }
         }
         .alert("Discard changes?", isPresented: $showDismissConfirmation) {

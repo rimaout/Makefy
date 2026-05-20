@@ -1,103 +1,33 @@
 import SwiftUI
 import PhotosUI
+import UniformTypeIdentifiers
 
 struct CoverPhotoSelectorSection: View {
     @Binding var selectedPhotoItems: [PhotosPickerItem]
     @Binding var selectedImages: [Image]
     @Binding var selectedUIImages: [UIImage]
     
-    var showError: Bool // Receives the validation state
+    /// Toggled by long‑press to enter iOS‑home‑screen‑style editing mode (jiggle, delete, reorder).
+    @Binding var isEditingImages: Bool
+    
+    /// When true the empty‑state card and error badge tint red.
+    var showError: Bool
+    
+    /// Temporarily pauses the `.onChange` image loader so reorder / delete
+    /// mutations don't trigger a fresh download from the photo library.
+    @State private var skipPhotoLoading = false
     
     var body: some View {
         Group {
             if selectedImages.isEmpty {
-                //MARK: Empty State: Centered Vertical Card
-                PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(Color(uiColor: .secondarySystemGroupedBackground))
-                        .frame(height:440)
-                        .overlay {
-                            VStack(spacing: 16) {
-                                Image(systemName: "photo.on.rectangle.angled")
-                                    .font(.system(size: 40))
-                                Text("Add Photos")
-                                    .font(.headline)
-                            }
-                            .foregroundStyle(showError ? .red : Color.accentColor)
-                        }
-                        .animation(.easeInOut(duration: 0.5), value: showError)
-                }
-                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-                .padding(.horizontal, 24)
+                emptyStateView
             } else {
-                //MARK: Populated State: Cover + Grid
-                VStack(alignment: .leading, spacing: 12) {
-                    
-                    // Cover Image (index 0)
-                    Color.clear
-                        .frame(height: 240)
-                        .overlay {
-                            selectedImages[0]
-                                .resizable()
-                                .scaledToFill()
-                        }
-                        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
-                        .clipped()
-                        // Number Badge
-                        .overlay(alignment: .topTrailing) {
-                            Text("1")
-                                .font(.subheadline.bold())
-                                .foregroundStyle(.primary)
-                                .frame(width: 28, height: 28)
-                                .glassEffect(.regular)
-                                .clipShape(Circle())
-                                .padding(12)
-                        }
-                    
-                    // Grid for images 1..<count and optional add button
-                    LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
-                        // Remaining images (indices 1+)
-                        ForEach(1..<selectedImages.count, id: \.self) { index in
-                            Color.clear
-                                .aspectRatio(0.85, contentMode: .fit)
-                                .overlay {
-                                    selectedImages[index]
-                                        .resizable()
-                                        .scaledToFill()
-                                }
-                                .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                .clipped()
-                                // Number Badge
-                                .overlay(alignment: .topTrailing) {
-                                    Text("\(index + 1)")
-                                        .font(.subheadline.bold())
-                                        .foregroundStyle(.primary)
-                                        .frame(width: 28, height: 28)
-                                        .glassEffect(.regular)
-                                        .clipShape(Circle())
-                                        .padding(12)
-                                }
-                        }
-                        
-                        // Add button placeholder
-                        if selectedImages.count < 5 {
-                            PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
-                                RoundedRectangle(cornerRadius: 16)
-                                    .fill(Color(uiColor: .secondarySystemGroupedBackground))
-                                    .aspectRatio(0.85, contentMode: .fit)
-                                    .overlay {
-                                        Image(systemName: "plus")
-                                            .font(.system(size: 24, weight: .semibold))
-                                            .foregroundStyle(Color.accentColor)
-                                    }
-                            }
-                        }
-                    }
-                }
-                .padding(.horizontal, 20)
+                populatedView
             }
         }
         .onChange(of: selectedPhotoItems) { oldItems, newItems in
+            // Skip when we are already manipulating the arrays manually (reorder / delete)
+            guard !skipPhotoLoading else { return }
             Task {
                 var loadedImages: [Image] = []
                 var loadedUIImages: [UIImage] = []
@@ -106,8 +36,8 @@ struct CoverPhotoSelectorSection: View {
                     if let data = try? await item.loadTransferable(type: Data.self),
                        let uiImage = UIImage(data: data) {
                         
-                        loadedImages.append(Image(uiImage: uiImage)) // For the screen
-                        loadedUIImages.append(uiImage)               // For the database
+                        loadedImages.append(Image(uiImage: uiImage))
+                        loadedUIImages.append(uiImage)
                     }
                 }
                 
@@ -117,6 +47,252 @@ struct CoverPhotoSelectorSection: View {
                 }
             }
         }
+    }
+    
+    // MARK: - Empty State
+    private var emptyStateView: some View {
+        PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
+            RoundedRectangle(cornerRadius: 24)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                .frame(height: 440)
+                .overlay {
+                    VStack(spacing: 16) {
+                        Image(systemName: "photo.on.rectangle.angled")
+                            .font(.system(size: 40))
+                        Text("Add Photos")
+                            .font(.headline)
+                    }
+                    .foregroundStyle(showError ? .red : Color.accentColor)
+                }
+                .animation(.easeInOut(duration: 0.5), value: showError)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
+        .padding(.horizontal, 24)
+    }
+    
+    // MARK: - Populated State (Cover + Grid)
+    private var populatedView: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            coverImageSlot
+            gridSection
+        }
+        .padding(.horizontal, 20)
+    }
+    
+    // MARK: Cover Image (index 0)
+    private var coverImageSlot: some View {
+        imageCell(index: 0, cornerRadius: 24, height: 240)
+    }
+    
+    // MARK: Grid (indices 1 … 4)
+    private var gridSection: some View {
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
+            ForEach(1..<selectedImages.count, id: \.self) { index in
+                imageCell(index: index, cornerRadius: 16, aspectRatio: 0.85)
+            }
+            
+            // Hide the Add button while editing so only the reorder / delete UI is visible
+            if selectedImages.count < 5 && !isEditingImages {
+                addButton
+            }
+        }
+    }
+    
+    // MARK: - Shared Image Cell
+    /// Renders one photo slot with clip shape, badge, jiggle, and mode‑aware gestures.
+    /// - Parameters `height` and `aspectRatio` are mutually exclusive:
+    ///   pass one for the cover slot, the other for grid slots.
+    @ViewBuilder
+    private func imageCell(index: Int, cornerRadius: CGFloat, height: CGFloat? = nil, aspectRatio: CGFloat? = nil) -> some View {
+        // Common visual base shared by both gesture branches
+        let base = Group {
+            if let height = height {
+                Color.clear
+                    .frame(height: height)
+                    .overlay { imageContent(index) }
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                    .clipped()
+            } else if let aspectRatio = aspectRatio {
+                Color.clear
+                    .aspectRatio(aspectRatio, contentMode: .fit)
+                    .overlay { imageContent(index) }
+                    .clipShape(RoundedRectangle(cornerRadius: cornerRadius, style: .continuous))
+                    .clipped()
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            // Show delete badge in edit mode, number badge otherwise
+            if isEditingImages {
+                deleteBadgeView(index: index)
+            } else {
+                badgeView(index: index)
+            }
+        }
+        .jiggle(isActive: isEditingImages, index: index)
+        
+        // Branch gesture modifiers: drag‑drop in edit mode, long‑press to enter it
+        if isEditingImages {
+            base
+                .onDrag {
+                    // Provide the source index so the drop target knows which image was picked up
+                    NSItemProvider(object: "\(index)" as NSString)
+                }
+                .onDrop(of: [.plainText], isTargeted: nil) { providers in
+                    guard isEditingImages,
+                          let provider = providers.first else { return false }
+                    provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { data, error in
+                        guard let data = data as? Data,
+                              let string = String(data: data, encoding: .utf8),
+                              let sourceIndex = Int(string),
+                              sourceIndex != index else { return }
+                        DispatchQueue.main.async {
+                            moveImage(from: sourceIndex, to: index)
+                        }
+                    }
+                    return true
+                }
+        } else {
+            base
+                .onLongPressGesture(minimumDuration: 0.5) {
+                    let generator = UIImpactFeedbackGenerator(style: .medium)
+                    generator.impactOccurred()
+                    withAnimation(.easeInOut(duration: 0.2)) {
+                        isEditingImages = true
+                    }
+                }
+        }
+    }
+    
+    // MARK: Image Rendering
+    private func imageContent(_ index: Int) -> some View {
+        selectedImages[index]
+            .resizable()
+            .scaledToFill()
+    }
+    
+    // MARK: - Badges
+    
+    /// Small numbered circle (1‑based) shown in non‑edit mode.
+    @ViewBuilder
+    private func badgeView(index: Int) -> some View {
+        Text("\(index + 1)")
+            .font(.subheadline.bold())
+            .foregroundStyle(.primary)
+            .frame(width: 28, height: 28)
+            .glassEffect(.regular)
+            .clipShape(Circle())
+            .padding(12)
+    }
+    
+    /// Red ⊖ button shown in edit mode — removes the image from all three arrays.
+    @ViewBuilder
+    private func deleteBadgeView(index: Int) -> some View {
+        if isEditingImages {
+            Button {
+                deleteImage(at: index)
+            } label: {
+                Image(systemName: "minus.circle.fill")
+                    .font(.system(size: 24))
+                    .foregroundStyle(.red)
+                    .background(Circle().fill(.white).frame(width: 22, height: 22))
+            }
+            .padding(10)
+        }
+    }
+    
+    // MARK: - Add Button (Populated State)
+    private var addButton: some View {
+        PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
+            RoundedRectangle(cornerRadius: 16)
+                .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                .aspectRatio(0.85, contentMode: .fit)
+                .overlay {
+                    Image(systemName: "plus")
+                        .font(.system(size: 24, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                }
+        }
+    }
+    
+    // MARK: - Delete
+    /// Removes the image at the given index from all three data arrays.
+    /// Automatically exits edit mode when the last image is deleted.
+    private func deleteImage(at index: Int) {
+        guard selectedImages.indices.contains(index) else { return }
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+        
+        skipPhotoLoading = true
+        withAnimation(.easeInOut(duration: 0.2)) {
+            selectedPhotoItems.remove(at: index)
+            selectedImages.remove(at: index)
+            selectedUIImages.remove(at: index)
+        }
+        if selectedImages.isEmpty {
+            isEditingImages = false
+        }
+        // Re‑enable the .onChange loader after a short delay
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
+            skipPhotoLoading = false
+        }
+    }
+    
+    // MARK: - Reorder
+    /// Moves an image from one index to another across all three arrays simultaneously.
+    /// Uses spring animation for a smooth visual swap.
+    private func moveImage(from sourceIndex: Int, to targetIndex: Int) {
+        guard selectedImages.indices.contains(sourceIndex),
+              selectedImages.indices.contains(targetIndex),
+              sourceIndex != targetIndex else { return }
+        
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+        
+        skipPhotoLoading = true
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            selectedPhotoItems.move(fromOffsets: [sourceIndex], toOffset: targetIndex)
+            selectedImages.move(fromOffsets: [sourceIndex], toOffset: targetIndex)
+            selectedUIImages.move(fromOffsets: [sourceIndex], toOffset: targetIndex)
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
+            skipPhotoLoading = false
+        }
+    }
+}
 
+// MARK: - Jiggle Animation
+/// Replicates the iOS Home Screen "dancing" wobble.
+/// Uses a per‑instance `@State` toggle driven by a `Task` that toggles every 150 ms.
+/// Every cell gets its own `ViewModifier` instance so `@State` is isolated.
+struct JiggleEffect: ViewModifier {
+    let isActive: Bool
+    let index: Int
+    
+    /// Oscillates each frame to drive the rotation animation.
+    @State private var toggle = false
+    
+    /// Pre‑defined angles so each cell wobbles at a slightly different amplitude.
+    private let angles: [Double] = [1.5, -1.5, 2.0, -2.0, 1.8]
+    
+    func body(content: Content) -> some View {
+        let angle = angles[index % angles.count]
+        content
+            .rotationEffect(.degrees(isActive ? (toggle ? angle : -angle) : 0))
+            .animation(.easeInOut(duration: 0.15), value: toggle)
+            .task(id: isActive) {
+                guard isActive else { return }
+                // Stagger start so cells don't all wiggle in unison
+                try? await Task.sleep(nanoseconds: UInt64(index) * 30_000_000)
+                while !Task.isCancelled && isActive {
+                    try? await Task.sleep(nanoseconds: 150_000_000)
+                    toggle.toggle()
+                }
+            }
+    }
+}
+
+extension View {
+    func jiggle(isActive: Bool, index: Int) -> some View {
+        modifier(JiggleEffect(isActive: isActive, index: index))
     }
 }
