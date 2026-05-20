@@ -2,6 +2,10 @@ import SwiftUI
 import PhotosUI
 import UIKit
 
+enum HelpmeCreationStep: Hashable {
+    case step2
+}
+
 struct NewHelpmeView: View {
     @EnvironmentObject var dataBaseManager: DataBaseManager
     @EnvironmentObject var userManager: UserManager
@@ -10,167 +14,201 @@ struct NewHelpmeView: View {
     /// Called after the post is saved and the sheet is dismissed.
     var onSuccess: (() -> Void)? = nil
     
-    // MARK: - Toast & Validation State
-    @State private var showToast: Bool = false
-    @State private var showValidationErrors: Bool = false // Tracks if we should highlight empty fields
+    @State private var path = NavigationPath()
+    
+    // MARK: - Validation States
     @State private var showDismissConfirmation: Bool = false
+    @State private var isKeyboardVisible: Bool = false
+    
+    @State private var step1ShowToast: Bool = false
+    @State private var step1ShowErrors: Bool = false
+    
+    @State private var step2ShowToast: Bool = false
+    @State private var step2ShowErrors: Bool = false
     
     // MARK: - Form State
     @State private var titleText: String = ""
     @State private var descriptionText: String = ""
     @State private var reusedMaterials: [String] = []
     
-    var isFormValid: Bool {
-        !selectedImages.isEmpty &&   // Must have at least one photo
-        !descriptionText.isEmpty &&  // Must tell the story
-        !titleText.isEmpty &&        // Must have a title
-        !reusedMaterials.isEmpty     // Must tag at least one reused material
-    }
-    
     // MARK: - Photo State
-    @State private var selectedPhotoItems: [PhotosPickerItem] = [] // We use these to asynchronously download the actual heavy image data.
-    @State private var selectedImages: [Image] = []                // We use these to display the photos on the screen with modifiers like .resizable().
-    @State private var selectedUIImages: [UIImage] = []            // We need this format to actually save the images to our database or server.
-    @State private var isKeyboardVisible: Bool = false
+    @State private var selectedPhotoItems: [PhotosPickerItem] = []
+    @State private var selectedImages: [Image] = []
+    @State private var selectedUIImages: [UIImage] = []
     
     let titleLimit = 22
     let descriptionLimit = 2000
     
     var body: some View {
-        NavigationStack {
-            Form {
-                // MARK: - Photo Section
-                Section {
-                    CoverPhotoSelectorSection(
-                        selectedPhotoItems: $selectedPhotoItems,
-                        selectedImages: $selectedImages,
-                        selectedUIImages: $selectedUIImages,
-                        showError: showValidationErrors
-                    )
-                }
-                // Tint the photo section red if missing
-                .listRowBackground(
-                    Color(uiColor: selectedImages.isEmpty  ? .secondarySystemGroupedBackground : .clear)
-                        .overlay(Color.red.opacity(showValidationErrors && selectedImages.isEmpty ? 0.2 : 0.0))
-                        .animation(.easeInOut(duration: 0.5), value: showValidationErrors && selectedImages.isEmpty)
-                )
-                .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
-                
-                // MARK: - Title Section
-                TitleInputSection(
-                    postType: .helpme,
-                    title: $titleText,
-                    lenghtLimit: titleLimit,
-                    showError: showValidationErrors && titleText.isEmpty
-                )
-                
-                // MARK: - Materials Section
-                MaterialsInputSection(
-                    postType: .helpme,
-                    materials: $reusedMaterials,
-                    showError: showValidationErrors && reusedMaterials.isEmpty
-                )
-                
-                // MARK: - Description Section
-                DescriptionInputSection(
-                    postType: .helpme,
-                    descriptionText: $descriptionText,
-                    lenghtLimit: descriptionLimit,
-                    showError: showValidationErrors && descriptionText.isEmpty
-                )
-            }
-            
-            // MARK: Page Title
-            .navigationTitle("New Helpme")
-            .navigationBarTitleDisplayMode(.inline)
-            
-            // MARK: Control Buttons
-            .toolbar {
-                ToolbarItem(placement: .topBarLeading) {
-                    Button("Cancel") {
-                        showDismissConfirmation = true
+        NavigationStack(path: $path) {
+            step1View
+                .navigationDestination(for: HelpmeCreationStep.self) { step in
+                    switch step {
+                    case .step2:
+                        step2View
                     }
                 }
-                
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Post") {
-                        if isFormValid {
-                            // Heavy haptic for success
-                            let generator = UIImpactFeedbackGenerator(style: .heavy)
-                            generator.impactOccurred()
-                            
-                            // Form is complete, post the helpme
-                            dataBaseManager.addHelpme(
-                                user: userManager.activeUser,
-                                title: titleText,
-                                images: selectedUIImages,
-                                description: descriptionText,
-                                reuseList: reusedMaterials
-                            )
-                            
-                            dismiss()       // Close the sheet
-                            onSuccess?()    // Notify parent to show success banner
-                        } else {
-                            // Light haptic for error
-                            let generator = UIImpactFeedbackGenerator(style: .light)
-                            generator.impactOccurred()
-                            
-                            // Form is incomplete, show the toast AND highlight missing fields
-                            withAnimation(.easeIn(duration: 0.2)) {
-                                showValidationErrors = true
-                                showToast = true
-                            }
-                        }
-                    }
-                    .fontWeight(.bold)
-                    .opacity(isFormValid ? 1.0 : 0.5) // Disabled look
-                }
-
-                ToolbarItemGroup(placement: .keyboard) {
-                    Spacer()
-                    Button {
-                        dismissKeyboard()
-                    } label: {
-                        Label("Hide Keyboard", systemImage: "keyboard.chevron.compact.down")
-                    }
-                }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isKeyboardVisible = true
             }
-            .alert("Discard changes?", isPresented: $showDismissConfirmation) {
-                Button("Keep Editing", role: .cancel) {}
-                Button("Discard", role: .destructive) {
-                    dismiss()
-                }
-            } message: {
-                Text("If you leave now, everything you entered so far will be lost.")
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillShowNotification)) { _ in
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    isKeyboardVisible = true
-                }
-            }
-            .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
-                withAnimation(.easeInOut(duration: 0.2)) {
-                    isKeyboardVisible = false
-                }
-            }
-            // MARK: - Toast Modifier
-            .dynamicIslandToast(isPresented: $showToast, value: .missingField)
-            
-            // MARK: - Auto-fade Validation Errors
-            .task(id: showValidationErrors) {
-                if showValidationErrors {
-                    try? await Task.sleep(nanoseconds: 3_000_000_000) // Wait 4 seconds
-                    
-                    // Trigger the fade out (the .animation modifiers on the backgrounds will handle the visual fade)
-                    await MainActor.run {
-                        showValidationErrors = false
-                    }
-                }
+        }
+        .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardWillHideNotification)) { _ in
+            withAnimation(.easeInOut(duration: 0.2)) {
+                isKeyboardVisible = false
             }
         }
     }
-
-    private func dismissKeyboard() {
-        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+    
+    // MARK: - Step 1: Photos
+    private var step1View: some View {
+        Form {
+            Section {
+                CoverPhotoSelectorSection(
+                    selectedPhotoItems: $selectedPhotoItems,
+                    selectedImages: $selectedImages,
+                    selectedUIImages: $selectedUIImages,
+                    showError: step1ShowErrors && selectedImages.isEmpty
+                )
+            }
+            .listRowBackground(
+                Color(uiColor: selectedImages.isEmpty ? .secondarySystemGroupedBackground : .clear)
+                    .overlay(Color.red.opacity(step1ShowErrors && selectedImages.isEmpty ? 0.2 : 0.0))
+                    .animation(.easeInOut(duration: 0.5), value: step1ShowErrors && selectedImages.isEmpty)
+            )
+            .listRowInsets(EdgeInsets(top: 16, leading: 0, bottom: 16, trailing: 0))
+        }
+        .navigationTitle("Photos (1/2)")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarLeading) {
+                Button("Cancel") {
+                    showDismissConfirmation = true
+                }
+            }
+            
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Next") {
+                    if !selectedImages.isEmpty {
+                        path.append(HelpmeCreationStep.step2)
+                    } else {
+                        triggerError(step: 1)
+                    }
+                }
+                .fontWeight(.bold)
+                .opacity(!selectedImages.isEmpty ? 1.0 : 0.5)
+            }
+        }
+        .alert("Discard changes?", isPresented: $showDismissConfirmation) {
+            Button("Keep Editing", role: .cancel) {}
+            Button("Discard", role: .destructive) {
+                dismiss()
+            }
+        } message: {
+            Text("If you leave now, everything you entered so far will be lost.")
+        }
+        .dynamicIslandToast(isPresented: $step1ShowToast, value: .missingField)
+        .task(id: step1ShowErrors) { await resetErrors(step: 1) }
+    }
+    
+    // MARK: - Step 2: Details
+    private var step2View: some View {
+        Form {
+            TitleInputSection(
+                postType: .helpme,
+                title: $titleText,
+                lenghtLimit: titleLimit,
+                showError: step2ShowErrors && titleText.isEmpty
+            )
+            
+            MaterialsInputSection(
+                postType: .helpme,
+                materials: $reusedMaterials,
+                showError: step2ShowErrors && reusedMaterials.isEmpty
+            )
+            
+            DescriptionInputSection(
+                postType: .helpme,
+                descriptionText: $descriptionText,
+                lenghtLimit: descriptionLimit,
+                showError: step2ShowErrors && descriptionText.isEmpty
+            )
+        }
+        .navigationTitle("Details (2/2)")
+        .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Post") {
+                    let isValid = !titleText.isEmpty && !descriptionText.isEmpty && !reusedMaterials.isEmpty
+                    if isValid {
+                        let generator = UIImpactFeedbackGenerator(style: .heavy)
+                        generator.impactOccurred()
+                        
+                        dataBaseManager.addHelpme(
+                            user: userManager.activeUser,
+                            title: titleText,
+                            images: selectedUIImages,
+                            description: descriptionText,
+                            reuseList: reusedMaterials
+                        )
+                        
+                        dismiss()
+                        onSuccess?()
+                    } else {
+                        triggerError(step: 2)
+                    }
+                }
+                .fontWeight(.bold)
+                .opacity((!titleText.isEmpty && !descriptionText.isEmpty && !reusedMaterials.isEmpty) ? 1.0 : 0.5)
+            }
+            keyboardDismissToolbar()
+        }
+        .dynamicIslandToast(isPresented: $step2ShowToast, value: .missingField)
+        .task(id: step2ShowErrors) { await resetErrors(step: 2) }
+    }
+    
+    // MARK: - Helpers
+    private func triggerError(step: Int) {
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
+        
+        withAnimation(.easeIn(duration: 0.2)) {
+            if step == 1 {
+                step1ShowErrors = true
+                step1ShowToast = true
+            } else if step == 2 {
+                step2ShowErrors = true
+                step2ShowToast = true
+            }
+        }
+    }
+    
+    private func resetErrors(step: Int) async {
+        let showed: Bool
+        switch step {
+        case 1: showed = step1ShowErrors
+        case 2: showed = step2ShowErrors
+        default: return
+        }
+        
+        if showed {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            await MainActor.run {
+                if step == 1 { step1ShowErrors = false }
+                if step == 2 { step2ShowErrors = false }
+            }
+        }
+    }
+    
+    private func keyboardDismissToolbar() -> ToolbarItemGroup<some View> {
+        ToolbarItemGroup(placement: .keyboard) {
+            Spacer()
+            Button {
+                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+            } label: {
+                Label("Hide Keyboard", systemImage: "keyboard.chevron.compact.down")
+            }
+        }
     }
 }
