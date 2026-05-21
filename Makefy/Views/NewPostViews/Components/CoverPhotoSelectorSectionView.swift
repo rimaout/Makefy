@@ -17,7 +17,10 @@ struct CoverPhotoSelectorSection: View {
     @State private var skipPhotoLoading = false
     
     /// Tracks which image is currently being dragged for real‑time hover reordering.
-    @State private var draggingIndex: Int?
+    @State private var draggingItem: PhotosPickerItem?
+    
+    /// Namespace for matched‑geometry cross‑container reorder animations.
+    @Namespace private var reorderNamespace
     
     var body: some View {
         Group {
@@ -29,7 +32,7 @@ struct CoverPhotoSelectorSection: View {
         }
         .onChange(of: isEditingImages) { _, newValue in
             if !newValue {
-                draggingIndex = nil
+                draggingItem = nil
                 skipPhotoLoading = false
             }
         }
@@ -138,7 +141,8 @@ struct CoverPhotoSelectorSection: View {
                 badgeView(index: index)
             }
         }
-        .jiggle(isActive: isEditingImages, intensity: jiggleIntensity)
+        .jiggle(isActive: isEditingImages && draggingItem == nil, intensity: jiggleIntensity)
+        .matchedGeometryEffect(id: item, in: reorderNamespace)
         
         // Branch gesture modifiers: drag‑drop in edit mode, long‑press to enter it
         if isEditingImages {
@@ -152,17 +156,18 @@ struct CoverPhotoSelectorSection: View {
                         .clipShape(RoundedRectangle(cornerRadius: 12))
                         .opacity(0.8)
                         .onAppear {
-                            draggingIndex = index
+                            draggingItem = item
                             skipPhotoLoading = true
                         }
                 }
                 .dropDestination(for: String.self) { items, location in
-                    draggingIndex = nil
+                    draggingItem = nil
                     skipPhotoLoading = false
                     return false
                 } isTargeted: { status in
-                    guard let src = draggingIndex, status, src != index else { return }
-                    withAnimation(.bouncy) {
+                    guard let dragged = draggingItem, status, dragged != item,
+                          let src = selectedPhotoItems.firstIndex(of: dragged) else { return }
+                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
                         let photoItem = selectedPhotoItems.remove(at: src)
                         selectedPhotoItems.insert(photoItem, at: index)
                         let image = selectedImages.remove(at: src)
@@ -170,7 +175,6 @@ struct CoverPhotoSelectorSection: View {
                         let uiImage = selectedUIImages.remove(at: src)
                         selectedUIImages.insert(uiImage, at: index)
                     }
-                    draggingIndex = index
                 }
         } else {
             base
