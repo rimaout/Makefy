@@ -1,6 +1,5 @@
 import SwiftUI
 import PhotosUI
-import UniformTypeIdentifiers
 
 struct CoverPhotoSelectorSection: View {
     @Binding var selectedPhotoItems: [PhotosPickerItem]
@@ -17,12 +16,21 @@ struct CoverPhotoSelectorSection: View {
     /// mutations don't trigger a fresh download from the photo library.
     @State private var skipPhotoLoading = false
     
+    /// Tracks which image is currently being dragged for real‑time hover reordering.
+    @State private var draggingIndex: Int?
+    
     var body: some View {
         Group {
             if selectedImages.isEmpty {
                 emptyStateView
             } else {
                 populatedView
+            }
+        }
+        .onChange(of: isEditingImages) { _, newValue in
+            if !newValue {
+                draggingIndex = nil
+                skipPhotoLoading = false
             }
         }
         .onChange(of: selectedPhotoItems) { oldItems, newItems in
@@ -81,14 +89,15 @@ struct CoverPhotoSelectorSection: View {
     
     // MARK: Cover Image (index 0)
     private var coverImageSlot: some View {
-        imageCell(index: 0, cornerRadius: 24, height: 240, jiggleIntensity: 0.45)
+        imageCell(item: selectedPhotoItems[0], index: 0, cornerRadius: 24, height: 240, jiggleIntensity: 0.45)
     }
     
     // MARK: Grid (indices 1 … 4)
     private var gridSection: some View {
         LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
-            ForEach(1..<selectedImages.count, id: \.self) { index in
-                imageCell(index: index, cornerRadius: 16, aspectRatio: 0.85)
+            ForEach(Array(selectedPhotoItems.dropFirst()), id: \.self) { item in
+                let index = selectedPhotoItems.firstIndex(of: item) ?? 0
+                imageCell(item: item, index: index, cornerRadius: 16, aspectRatio: 0.85)
             }
             
             // Hide the Add button while editing so only the reorder / delete UI is visible
@@ -104,7 +113,7 @@ struct CoverPhotoSelectorSection: View {
     ///   pass one for the cover slot, the other for grid slots.
     /// - Parameter jiggleIntensity scales the wobble amplitude — lower for larger images.
     @ViewBuilder
-    private func imageCell(index: Int, cornerRadius: CGFloat, height: CGFloat? = nil, aspectRatio: CGFloat? = nil, jiggleIntensity: CGFloat = 0.7) -> some View {
+    private func imageCell(item: PhotosPickerItem, index: Int, cornerRadius: CGFloat, height: CGFloat? = nil, aspectRatio: CGFloat? = nil, jiggleIntensity: CGFloat = 0.7) -> some View {
         // Common visual base shared by both gesture branches
         let base = Group {
             if let height = height {
@@ -134,23 +143,34 @@ struct CoverPhotoSelectorSection: View {
         // Branch gesture modifiers: drag‑drop in edit mode, long‑press to enter it
         if isEditingImages {
             base
-                .onDrag {
-                    // Provide the source index so the drop target knows which image was picked up
-                    NSItemProvider(object: "\(index)" as NSString)
-                }
-                .onDrop(of: [.plainText], isTargeted: nil) { providers in
-                    guard isEditingImages,
-                          let provider = providers.first else { return false }
-                    provider.loadItem(forTypeIdentifier: UTType.plainText.identifier, options: nil) { data, error in
-                        guard let data = data as? Data,
-                              let string = String(data: data, encoding: .utf8),
-                              let sourceIndex = Int(string),
-                              sourceIndex != index else { return }
-                        DispatchQueue.main.async {
-                            moveImage(from: sourceIndex, to: index)
+                .draggable("\(index)") {
+                    // Drag preview — semi‑transparent thumbnail
+                    selectedImages[index]
+                        .resizable()
+                        .scaledToFill()
+                        .frame(width: 80, height: 80)
+                        .clipShape(RoundedRectangle(cornerRadius: 12))
+                        .opacity(0.8)
+                        .onAppear {
+                            draggingIndex = index
+                            skipPhotoLoading = true
                         }
+                }
+                .dropDestination(for: String.self) { items, location in
+                    draggingIndex = nil
+                    skipPhotoLoading = false
+                    return false
+                } isTargeted: { status in
+                    guard let src = draggingIndex, status, src != index else { return }
+                    withAnimation(.bouncy) {
+                        let photoItem = selectedPhotoItems.remove(at: src)
+                        selectedPhotoItems.insert(photoItem, at: index)
+                        let image = selectedImages.remove(at: src)
+                        selectedImages.insert(image, at: index)
+                        let uiImage = selectedUIImages.remove(at: src)
+                        selectedUIImages.insert(uiImage, at: index)
                     }
-                    return true
+                    draggingIndex = index
                 }
         } else {
             base
@@ -234,28 +254,6 @@ struct CoverPhotoSelectorSection: View {
         }
         // Re‑enable the .onChange loader after a short delay
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.1) {
-            skipPhotoLoading = false
-        }
-    }
-    
-    // MARK: - Reorder
-    /// Moves an image from one index to another across all three arrays simultaneously.
-    /// Uses spring animation for a smooth visual swap.
-    private func moveImage(from sourceIndex: Int, to targetIndex: Int) {
-        guard selectedImages.indices.contains(sourceIndex),
-              selectedImages.indices.contains(targetIndex),
-              sourceIndex != targetIndex else { return }
-        
-        let generator = UIImpactFeedbackGenerator(style: .light)
-        generator.impactOccurred()
-        
-        skipPhotoLoading = true
-        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-            selectedPhotoItems.move(fromOffsets: [sourceIndex], toOffset: targetIndex)
-            selectedImages.move(fromOffsets: [sourceIndex], toOffset: targetIndex)
-            selectedUIImages.move(fromOffsets: [sourceIndex], toOffset: targetIndex)
-        }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 0.15) {
             skipPhotoLoading = false
         }
     }
