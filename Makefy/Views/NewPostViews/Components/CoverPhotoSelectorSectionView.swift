@@ -88,6 +88,7 @@ struct CoverPhotoSelectorSection: View {
             gridSection
         }
         .padding(.horizontal, 20)
+        .animation(.spring(response: 0.55, dampingFraction: 0.7), value: selectedPhotoItems)
     }
     
     // MARK: Cover Image (index 0)
@@ -143,18 +144,25 @@ struct CoverPhotoSelectorSection: View {
         }
         .jiggle(isActive: isEditingImages && draggingItem == nil, intensity: jiggleIntensity)
         .matchedGeometryEffect(id: item, in: reorderNamespace)
+        // Shrink & fade the cell currently under the finger so the
+        // drag preview reads as the “real” item and the vacated
+        // position is obvious.
+        .scaleEffect(isEditingImages && draggingItem == item ? 0.85 : 1.0)
+        .opacity(isEditingImages && draggingItem == item ? 0.35 : 1.0)
+        .animation(.spring(response: 0.55, dampingFraction: 0.7), value: draggingItem)
         
         // Branch gesture modifiers: drag‑drop in edit mode, long‑press to enter it
         if isEditingImages {
             base
                 .draggable("\(index)") {
-                    // Drag preview — semi‑transparent thumbnail
+                    // Drag preview — larger opaque thumbnail with elevation
                     selectedImages[index]
                         .resizable()
                         .scaledToFill()
-                        .frame(width: 80, height: 80)
-                        .clipShape(RoundedRectangle(cornerRadius: 12))
-                        .opacity(0.8)
+                        .frame(width: 100, height: 100)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
+                        .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
+                        .opacity(0.95)
                         .onAppear {
                             draggingItem = item
                             skipPhotoLoading = true
@@ -167,7 +175,7 @@ struct CoverPhotoSelectorSection: View {
                 } isTargeted: { status in
                     guard let dragged = draggingItem, status, dragged != item,
                           let src = selectedPhotoItems.firstIndex(of: dragged) else { return }
-                    withAnimation(.spring(response: 0.4, dampingFraction: 0.75)) {
+                    withAnimation(.spring(response: 0.55, dampingFraction: 0.7)) {
                         let photoItem = selectedPhotoItems.remove(at: src)
                         selectedPhotoItems.insert(photoItem, at: index)
                         let image = selectedImages.remove(at: src)
