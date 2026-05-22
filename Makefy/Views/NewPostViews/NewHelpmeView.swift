@@ -85,9 +85,13 @@ struct NewHelpmeView: View {
                 isEditingImages: $isEditingImages,
                 showError: step1ShowErrors && selectedImages.isEmpty
             )
+            .padding(.top, 10)
         }
-        .navigationTitle("Photos (1/2)")
+        .navigationTitle("New Helpme")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            StepProgressHeader(title: "Photos", currentStep: 1, totalSteps: 2)
+        }
         .toolbar {
             if !isEditingImages {
                 ToolbarItem(placement: .topBarLeading) {
@@ -153,8 +157,11 @@ struct NewHelpmeView: View {
                 showError: step2ShowErrors && descriptionText.isEmpty
             )
         }
-        .navigationTitle("Details (2/2)")
+        .navigationTitle("New Helpme")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            StepProgressHeader(title: "Details", currentStep: 2, totalSteps: 2)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Post") {

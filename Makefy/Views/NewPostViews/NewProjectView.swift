@@ -93,9 +93,13 @@ struct NewProjectView: View {
                 isEditingImages: $isEditingImages,
                 showError: step1ShowErrors && selectedImages.isEmpty
             )
+            .padding(.top, 10)
         }
-        .navigationTitle("Photos (1/3)")
+        .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            StepProgressHeader(title: "Photos", currentStep: 1, totalSteps: 3)
+        }
         .toolbar {
             if !isEditingImages {
                 ToolbarItem(placement: .topBarLeading) {
@@ -154,8 +158,11 @@ struct NewProjectView: View {
                 showError: step2ShowErrors && descriptionText.isEmpty
             )
         }
-        .navigationTitle("Details (2/3)")
+        .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            StepProgressHeader(title: "Details", currentStep: 2, totalSteps: 3)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Next") {
@@ -194,8 +201,11 @@ struct NewProjectView: View {
                 showError: false
             )
         }
-        .navigationTitle("Materials & Tools (3/3)")
+        .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
+        .safeAreaInset(edge: .top, spacing: 0) {
+            StepProgressHeader(title: "Tags", currentStep: 3, totalSteps: 3)
+        }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Post") {
