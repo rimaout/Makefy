@@ -39,6 +39,19 @@ struct NewHelpmeView: View {
     
     let titleLimit = 22
     let descriptionLimit = 2000
+
+    // MARK: - Progress Calculation
+    private var helpmeProgress: Double {
+        let requiredTotal = 4
+        let completedCount = [
+            !selectedImages.isEmpty,
+            !titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            !descriptionText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            !reusedMaterials.isEmpty
+        ].filter { $0 }.count
+
+        return Double(completedCount) / Double(requiredTotal)
+    }
     
     var body: some View {
         NavigationStack(path: $path) {
@@ -90,7 +103,7 @@ struct NewHelpmeView: View {
         .navigationTitle("New Helpme")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            StepProgressHeader(title: "Photos", currentStep: 1, totalSteps: 2)
+            StepProgressHeader(title: "Photos", currentStep: 1, totalSteps: 2, progress: helpmeProgress)
         }
         .toolbar {
             if !isEditingImages {
@@ -160,7 +173,7 @@ struct NewHelpmeView: View {
         .navigationTitle("New Helpme")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            StepProgressHeader(title: "Details", currentStep: 2, totalSteps: 2)
+            StepProgressHeader(title: "Details", currentStep: 2, totalSteps: 2, progress: helpmeProgress)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {

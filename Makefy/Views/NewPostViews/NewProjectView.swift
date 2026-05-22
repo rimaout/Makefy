@@ -45,6 +45,20 @@ struct NewProjectView: View {
     
     let titleLimit = 22
     let descriptionLimit = 2000
+
+    // MARK: - Progress Calculation
+    private var projectProgress: Double {
+        let requiredTotal = 5
+        let completedCount = [
+            !selectedImages.isEmpty,
+            !titleText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            !descriptionText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            !builtObject.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+            !reusedMaterials.isEmpty
+        ].filter { $0 }.count
+
+        return Double(completedCount) / Double(requiredTotal)
+    }
     
     var body: some View {
         NavigationStack(path: $path) {
@@ -98,7 +112,7 @@ struct NewProjectView: View {
         .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            StepProgressHeader(title: "Photos", currentStep: 1, totalSteps: 3)
+            StepProgressHeader(title: "Photos", currentStep: 1, totalSteps: 3, progress: projectProgress)
         }
         .toolbar {
             if !isEditingImages {
@@ -161,7 +175,7 @@ struct NewProjectView: View {
         .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            StepProgressHeader(title: "Details", currentStep: 2, totalSteps: 3)
+            StepProgressHeader(title: "Details", currentStep: 2, totalSteps: 3, progress: projectProgress)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -204,7 +218,7 @@ struct NewProjectView: View {
         .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
         .safeAreaInset(edge: .top, spacing: 0) {
-            StepProgressHeader(title: "Tags", currentStep: 3, totalSteps: 3)
+            StepProgressHeader(title: "Tags", currentStep: 3, totalSteps: 3, progress: projectProgress)
         }
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
