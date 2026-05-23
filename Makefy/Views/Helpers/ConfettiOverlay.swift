@@ -44,7 +44,7 @@ struct ConfettiOverlay: View {
         var settings = SwiftettiSettings()
 
         // How many particles per burst, and the running total cap across all bursts
-        settings.particleCount = 90
+        settings.particleCount = 70
         settings.maxTotalParticles = 220
 
         // Vertical origin: near the bottom of the screen
