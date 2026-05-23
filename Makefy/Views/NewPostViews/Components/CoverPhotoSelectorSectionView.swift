@@ -22,6 +22,10 @@ struct CoverPhotoSelectorSection: View {
     /// Namespace for matched‑geometry cross‑container reorder animations.
     @Namespace private var reorderNamespace
     
+    @State private var isGlowing = false
+    @State private var iconBreath = false
+    @State private var iconPulse = false
+    
     var body: some View {
         Group {
             if selectedImages.isEmpty {
@@ -62,23 +66,164 @@ struct CoverPhotoSelectorSection: View {
     
     // MARK: - Empty State
     private var emptyStateView: some View {
-        PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
-            RoundedRectangle(cornerRadius: 24)
-                .fill(Color(uiColor: .secondarySystemGroupedBackground))
-                .frame(height: 440)
-                .overlay {
-                    VStack(spacing: 16) {
-                        Image(systemName: "photo.on.rectangle.angled")
-                            .font(.system(size: 40))
-                        Text("Add Photos")
-                            .font(.headline)
+        ZStack(alignment: .bottom) {
+            VStack {
+                Spacer()
+                
+                ZStack {
+                    //MARK: GLOW EFFECT
+                    Circle()
+                        .fill(Color.accentColor.opacity(0.20))
+                        .frame(width: 160, height: 140)
+                        .blur(radius: 42)
+                        .scaleEffect(isGlowing ? 1.5 : 0.85)
+                        .opacity(isGlowing ? 1.0 : 0.5)
+                        .offset(x: -15, y: -5)
+                        .allowsHitTesting(false)
+                    
+                    Circle()
+                        .fill(Color.teal.opacity(0.20))
+                        .frame(width: 130, height: 120)
+                        .blur(radius: 36)
+                        .scaleEffect(isGlowing ? 0.88 : 1.6)
+                        .opacity(isGlowing ? 1.0 : 0.4)
+                        .offset(x: 20, y: 8)
+                        .allowsHitTesting(false)
+                    
+                    //MARK: ADD PHOTOS BUTTON
+                    PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                            .frame(width: 180, height: 180)
+                            .overlay {
+                                VStack(spacing: 12) {
+                                    Image(systemName: "photo.on.rectangle.angled")
+                                        .font(.system(size: 32))
+                                        .scaleEffect(iconBreath ? 1.03 : 0.97)
+                                        .animation(.easeInOut(duration: 3.5).repeatForever(autoreverses: true), value: iconBreath)
+                                        .scaleEffect(iconPulse ? 1.06 : 1.0)
+                                    
+                                    Text("Add Photos")
+                                        .font(.headline)
+                                }
+                                .foregroundStyle(showError ? .red : Color.accentColor)
+                            }
                     }
-                    .foregroundStyle(showError ? .red : Color.accentColor)
+                    .animation(.easeInOut(duration: 0.5), value: showError)
                 }
-                .animation(.easeInOut(duration: 0.5), value: showError)
+                .padding(.bottom, 250)
+                .padding(.horizontal, 24)
+                
+                Spacer()
+            }
+            
+            tipsCardView
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .onAppear {
+            iconBreath = true
+        }
+        .task {
+            //MARK: Glow Animation Scheduler
+            async let glowTask: Void = {
+                while !Task.isCancelled {
+                    await MainActor.run {
+                        withAnimation(.easeOut(duration: 1.0)) { isGlowing = true }
+                    }
+                    try? await Task.sleep(for: .seconds(3.0))
+                    await MainActor.run {
+                        withAnimation(.easeOut(duration: 1.5)) { isGlowing = false }
+                    }
+                    try? await Task.sleep(for: .seconds(1.0))
+                }
+            }()
+            
+            async let pulseTask: Void = {
+                while !Task.isCancelled {
+                    try? await Task.sleep(for: .seconds(4))
+                    await MainActor.run {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { iconPulse = true }
+                    }
+                    try? await Task.sleep(for: .milliseconds(600))
+                    await MainActor.run {
+                        withAnimation(.spring(response: 0.4, dampingFraction: 0.6)) { iconPulse = false }
+                    }
+                }
+            }()
+            
+            _ = await (glowTask, pulseTask)
+        }
+    }
+    
+    // MARK: - Photo Tips
+    private var tipsCardView: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("TIPS")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 7)
+                .padding(.top, 16)
+            
+            tipRow(
+                icon: "rectangle.portrait.on.rectangle.portrait",
+                color: Color.accentColor,
+                title: "Cover image",
+                description: "Your first selected photo becomes the project cover."
+            )
+            
+            tipRow(
+                icon: "photo.stack",
+                color: Color.orange,
+                title: "Up to 5 photos",
+                description: "Select multiple images from your library at once."
+            )
+            
+            tipRow(
+                icon: "arrow.triangle.2.circlepath",
+                color: Color.purple,
+                title: "Reorder and delete",
+                description: "Long press any photo in the grid to enter edit mode."
+            )
+            .padding(.bottom, 10)
+        }
+        // Internal padding
+        .padding(.horizontal, 8)
+        
+        .frame(maxWidth: .infinity)
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .clipShape(ConcentricRectangle())
+        .mask {
+            UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14, style: .continuous)
+        
+        }
+        // External Padding
+        .padding(.horizontal, 12)
+        .padding(.bottom, -18)
+    }
+    
+    private func tipRow(icon: String, color: Color, title: String, description: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(color)
+                .frame(width: 28, height: 28)
+                .padding(6)
+                .background(color.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+            
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                    .foregroundStyle(.primary)
+                Text(description)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
     
     // MARK: - Populated State (Cover + Grid)
@@ -160,7 +305,6 @@ struct CoverPhotoSelectorSection: View {
                         .resizable()
                         .scaledToFill()
                         .frame(width: 100, height: 100)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
                         .shadow(color: .black.opacity(0.25), radius: 12, y: 4)
                         .opacity(0.95)
                         .onAppear {
