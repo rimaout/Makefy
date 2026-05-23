@@ -118,7 +118,7 @@ struct CoverPhotoSelectorSection: View {
                 Spacer()
             }
             
-            tipsCardView
+            PostTipsCard(tips: photoTips)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .onAppear {
@@ -157,82 +157,32 @@ struct CoverPhotoSelectorSection: View {
     }
     
     // MARK: - Photo Tips
-    private var tipsCardView: some View {
+    private var photoTips: [PostTipItem] {
         let isProject = postType == .project
-        
-        return VStack(alignment: .leading, spacing: 0) {
-            Text("TIPS")
-                .font(.subheadline)
-                .fontWeight(.semibold)
-                .foregroundStyle(.secondary)
-                .padding(.horizontal, 7)
-                .padding(.top, 16)
-            
-            tipRow(
+        return [
+            PostTipItem(
                 icon: "rectangle.portrait.on.rectangle.portrait",
                 color: Color.accentColor,
                 title: "Cover image",
                 description: isProject
                     ? "Your first photo is your cover — show the final result."
                     : "Your first photo is your cover — show the object to reuse."
-            )
-            
-            tipRow(
+            ),
+            PostTipItem(
                 icon: isProject ? "wrench.and.screwdriver.fill" : "camera.macro",
                 color: Color.orange,
                 title: isProject ? "Show your process" : "Capture every detail",
                 description: isProject
                     ? "Add before, during & after shots of your creation."
                     : "Add close-ups of the material."
-            )
-            
-            tipRow(
+            ),
+            PostTipItem(
                 icon: "arrow.triangle.2.circlepath",
                 color: Color.purple,
                 title: "Reorder and delete",
                 description: "Long press any photo in the grid to enter edit mode."
             )
-            .padding(.bottom, 10)
-        }
-        // Internal padding
-        .padding(.horizontal, 8)
-        
-        .frame(maxWidth: .infinity)
-        .background(Color(uiColor: .secondarySystemGroupedBackground))
-        .clipShape(ConcentricRectangle())
-        .mask {
-            UnevenRoundedRectangle(topLeadingRadius: 14, topTrailingRadius: 14, style: .continuous)
-        
-        }
-        // External Padding
-        .padding(.horizontal, 12)
-        .padding(.bottom, -18)
-    }
-    
-    private func tipRow(icon: String, color: Color, title: String, description: String) -> some View {
-        HStack(spacing: 14) {
-            Image(systemName: icon)
-                .font(.system(size: 18, weight: .medium))
-                .foregroundStyle(color)
-                .frame(width: 28, height: 28)
-                .padding(6)
-                .background(color.opacity(0.12))
-                .clipShape(RoundedRectangle(cornerRadius: 8))
-            
-            VStack(alignment: .leading, spacing: 2) {
-                Text(title)
-                    .font(.subheadline)
-                    .fontWeight(.medium)
-                    .foregroundStyle(.primary)
-                Text(description)
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
-            }
-            
-            Spacer(minLength: 0)
-        }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        ]
     }
     
     // MARK: - Populated State (Cover + Grid)

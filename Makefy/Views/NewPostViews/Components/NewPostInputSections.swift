@@ -236,3 +236,68 @@ struct PostToolsCard: View {
         newTool = ""
     }
 }
+
+// MARK: --------- Post Tips Card ---------
+
+struct PostTipItem {
+    let icon: String
+    let color: Color
+    let title: String
+    let description: String
+}
+
+struct PostTipsCard: View {
+    let tips: [PostTipItem]
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            Text("TIPS")
+                .font(.subheadline)
+                .fontWeight(.semibold)
+                .foregroundStyle(.secondary)
+                .padding(.horizontal, 7)
+                .padding(.top, 16)
+
+            ForEach(tips.indices, id: \.self) { index in
+                let tip = tips[index]
+                tipRow(icon: tip.icon, color: tip.color, title: tip.title, description: tip.description)
+            }
+            .padding(.bottom, 22)
+        }
+        .padding(.horizontal, 8)
+        .frame(maxWidth: .infinity)
+        .background(Color(uiColor: .secondarySystemGroupedBackground))
+        .mask {
+            UnevenRoundedRectangle(
+                topLeadingRadius: 14, bottomLeadingRadius: 50,
+                bottomTrailingRadius: 50, topTrailingRadius: 14,
+                style: .continuous
+            )
+        }
+        .padding(.horizontal, 12)
+        .padding(.bottom, -18)
+    }
+
+    private func tipRow(icon: String, color: Color, title: String, description: String) -> some View {
+        HStack(spacing: 14) {
+            Image(systemName: icon)
+                .font(.system(size: 18, weight: .medium))
+                .foregroundStyle(color)
+                .frame(width: 28, height: 28)
+                .padding(6)
+                .background(color.opacity(0.12))
+                .clipShape(RoundedRectangle(cornerRadius: 8))
+
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(.medium)
+                Text(description)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(.horizontal, 7)
+        .padding(.vertical, 8)
+    }
+}
