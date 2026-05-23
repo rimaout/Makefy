@@ -74,7 +74,7 @@ struct CoverPhotoSelectorSection: View {
                 ZStack {
                     //MARK: GLOW EFFECT
                     Circle()
-                        .fill(Color.accentColor.opacity(0.20))
+                        .fill(showError ? Color.red.opacity(0.22) : Color.accentColor.opacity(0.20))
                         .frame(width: 160, height: 140)
                         .blur(radius: 42)
                         .scaleEffect(isGlowing ? 1.5 : 0.85)
@@ -83,7 +83,7 @@ struct CoverPhotoSelectorSection: View {
                         .allowsHitTesting(false)
                     
                     Circle()
-                        .fill(Color.teal.opacity(0.20))
+                        .fill(showError ? Color.red.opacity(0.16) : Color.teal.opacity(0.20))
                         .frame(width: 130, height: 120)
                         .blur(radius: 36)
                         .scaleEffect(isGlowing ? 0.88 : 1.6)
@@ -94,7 +94,7 @@ struct CoverPhotoSelectorSection: View {
                     //MARK: ADD PHOTOS BUTTON
                     PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
                         RoundedRectangle(cornerRadius: 24)
-                            .fill(Color(uiColor: .secondarySystemGroupedBackground))
+                            .fill(showError ? Color.red.opacity(0.10) : Color(uiColor: .secondarySystemGroupedBackground))
                             .frame(width: 180, height: 180)
                             .overlay {
                                 VStack(spacing: 12) {
@@ -110,8 +110,8 @@ struct CoverPhotoSelectorSection: View {
                                 .foregroundStyle(showError ? .red : Color.accentColor)
                             }
                     }
-                    .animation(.easeInOut(duration: 0.5), value: showError)
                 }
+                .animation(.easeInOut(duration: 0.5), value: showError)
                 .padding(.bottom, 250)
                 .padding(.horizontal, 24)
                 

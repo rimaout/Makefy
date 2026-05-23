@@ -89,8 +89,6 @@ struct NewProjectView: View {
         ZStack(alignment: .top) {
             Color(uiColor: .systemGroupedBackground)
                 .ignoresSafeArea()
-                .overlay(Color.red.opacity(step1ShowErrors && selectedImages.isEmpty ? 0.2 : 0.0))
-                .animation(.easeInOut(duration: 0.5), value: step1ShowErrors && selectedImages.isEmpty)
                 .contentShape(Rectangle())
                 .onTapGesture {
                     if isEditingImages {
