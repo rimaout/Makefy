@@ -277,15 +277,4 @@ struct NewHelpmeView: View {
             step2MaterialsWarning = false
         }
     }
-    
-    private func keyboardDismissToolbar() -> ToolbarItemGroup<some View> {
-        ToolbarItemGroup(placement: .keyboard) {
-            Spacer()
-            Button {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-            } label: {
-                Label("Hide Keyboard", systemImage: "keyboard.chevron.compact.down")
-            }
-        }
-    }
 }

@@ -311,7 +311,6 @@ struct NewProjectView: View {
                 .fontWeight(.bold)
                 .opacity((!builtObject.isEmpty && !reusedMaterials.isEmpty) ? 1.0 : 0.5)
             }
-            keyboardDismissToolbar()
         }
         .dynamicIslandToast(isPresented: $step3ShowToast, value: .missingField)
         .task(id: step3ErrorCounter) { await resetErrors(step: 3) }
@@ -406,17 +405,6 @@ struct NewProjectView: View {
             guard captured == step3WarningCounter else { return }
             step3MaterialsWarning = false
             step3ToolsWarning = false
-        }
-    }
-    
-    private func keyboardDismissToolbar() -> ToolbarItemGroup<some View> {
-        ToolbarItemGroup(placement: .keyboard) {
-            Spacer()
-            Button {
-                UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
-            } label: {
-                Label("Hide Keyboard", systemImage: "keyboard.chevron.compact.down")
-            }
         }
     }
 }
