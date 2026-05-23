@@ -31,8 +31,6 @@ struct NewHelpmeView: View {
     @State private var descriptionText: String = ""
     @State private var reusedMaterials: [String] = []
     
-    @State private var newMaterial: String = ""
-    
     // MARK: - Photo State
     @State private var selectedPhotoItems: [PhotosPickerItem] = []
     @State private var selectedImages: [Image] = []
@@ -158,9 +156,24 @@ struct NewHelpmeView: View {
                 }
             
             VStack(spacing: 12) {
-                helpmeTitleCard
-                materialsCard
-                helpmeDescriptionCard
+                PostTitleCard(
+                    title: $titleText,
+                    limit: titleLimit,
+                    placeholderText: "Give your help request a catchy name",
+                    showError: step2ShowErrors && titleText.isEmpty
+                )
+                PostMaterialsCard(
+                    materials: $reusedMaterials,
+                    headerText: "Items to Reuse",
+                    placeholderText: "Add the items you would like to reuse",
+                    showError: step2ShowErrors && reusedMaterials.isEmpty
+                )
+                PostDescriptionCard(
+                    descriptionText: $descriptionText,
+                    limit: descriptionLimit,
+                    placeholderText: "Explain what you want to reuse, so that your friends can give you new ideas",
+                    showError: step2ShowErrors && descriptionText.isEmpty
+                )
             }
             .padding(.horizontal)
             .padding(.top, 8)
@@ -201,137 +214,6 @@ struct NewHelpmeView: View {
         .task(id: step2ShowErrors) { await resetErrors(step: 2) }
     }
     
-    private var helpmeTitleCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Title")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text("\(titleText.count)/\(titleLimit)")
-                    .font(.caption)
-                    .foregroundColor(titleText.count == titleLimit ? .red : .secondary)
-            }
-            
-            TextField("Give your help request a catchy name", text: $titleText)
-                .font(.body)
-                .onChange(of: titleText) { _, newTitle in
-                    if newTitle.count > titleLimit {
-                        titleText = String(newTitle.prefix(titleLimit))
-                    }
-                }
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(step2ShowErrors && titleText.isEmpty
-                    ? Color.red.opacity(0.08)
-                    : Color(.secondarySystemGroupedBackground))
-        )
-    }
-    
-    private var materialsCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Items to Reuse")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-            }
-            
-            HStack {
-                TextField("Add the items you would like to reuse", text: $newMaterial)
-                    .font(.body)
-                    .onSubmit { addMaterial() }
-                
-                Button {
-                    addMaterial()
-                } label: {
-                    Image(systemName: "plus.circle.fill")
-                        .font(.title3)
-                        .foregroundColor(newMaterial.isEmpty ? .secondary : .accentColor)
-                }
-                .disabled(newMaterial.isEmpty)
-                .buttonStyle(.plain)
-            }
-            
-            if !reusedMaterials.isEmpty {
-                ScrollView(.horizontal, showsIndicators: false) {
-                    HStack(spacing: 8) {
-                        ForEach(reusedMaterials, id: \.self) { item in
-                            HStack(spacing: 4) {
-                                Text(item)
-                                    .font(.subheadline)
-                                Button {
-                                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                                        reusedMaterials.removeAll { $0 == item }
-                                    }
-                                } label: {
-                                    Image(systemName: "xmark.circle.fill")
-                                        .foregroundStyle(.secondary)
-                                }
-                                .buttonStyle(.plain)
-                            }
-                            .padding(.vertical, 6)
-                            .padding(.horizontal, 10)
-                            .background(Color.accentColor.opacity(0.1))
-                            .clipShape(Capsule())
-                        }
-                    }
-                }
-            }
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(step2ShowErrors && reusedMaterials.isEmpty
-                    ? Color.red.opacity(0.08)
-                    : Color(.secondarySystemGroupedBackground))
-        )
-    }
-    
-    private var helpmeDescriptionCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Description")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text("\(descriptionText.count)/\(descriptionLimit)")
-                    .font(.caption)
-                    .foregroundColor(descriptionText.count == descriptionLimit ? .red : .secondary)
-            }
-            
-            ZStack(alignment: .topLeading) {
-                if descriptionText.isEmpty {
-                    Text("Explain what you want to reuse, so that your friends can give you new ideas")
-                        .foregroundStyle(.secondary.opacity(0.5))
-                        .font(.body)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 8)
-                        .allowsHitTesting(false)
-                }
-                TextEditor(text: $descriptionText)
-                    .scrollContentBackground(.hidden)
-                    .font(.body)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .onChange(of: descriptionText) { _, newDescription in
-                        if newDescription.count > descriptionLimit {
-                            descriptionText = String(newDescription.prefix(descriptionLimit))
-                        }
-                    }
-            }
-        }
-        .padding(16)
-        .frame(maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(step2ShowErrors && descriptionText.isEmpty
-                    ? Color.red.opacity(0.08)
-                    : Color(.secondarySystemGroupedBackground))
-        )
-    }
-    
     // MARK: - Helpers
     private func triggerError(step: Int) {
         let generator = UIImpactFeedbackGenerator(style: .light)
@@ -346,16 +228,6 @@ struct NewHelpmeView: View {
                 step2ShowToast = true
             }
         }
-    }
-    
-    private func addMaterial() {
-        let trimmed = newMaterial.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !trimmed.isEmpty && !reusedMaterials.contains(trimmed) {
-            withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
-                reusedMaterials.append(trimmed)
-            }
-        }
-        newMaterial = ""
     }
     
     private func resetErrors(step: Int) async {

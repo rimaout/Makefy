@@ -164,8 +164,18 @@ struct NewProjectView: View {
                 }
             
             VStack(spacing: 12) {
-                titleCard
-                descriptionCard
+                PostTitleCard(
+                    title: $titleText,
+                    limit: titleLimit,
+                    placeholderText: "Give your project a catchy name",
+                    showError: step2ShowErrors && titleText.isEmpty
+                )
+                PostDescriptionCard(
+                    descriptionText: $descriptionText,
+                    limit: descriptionLimit,
+                    placeholderText: "Explain what you made, the materials you reused, and the tools you needed.... Be as detailed as you want, so that your friends can get inspired and learn from your project!",
+                    showError: step2ShowErrors && descriptionText.isEmpty
+                )
             }
             .padding(.horizontal)
             .padding(.top, 8)
@@ -194,96 +204,35 @@ struct NewProjectView: View {
         .task(id: step2ShowErrors) { await resetErrors(step: 2) }
     }
     
-    private var titleCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Title")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text("\(titleText.count)/\(titleLimit)")
-                    .font(.caption)
-                    .foregroundColor(titleText.count == titleLimit ? .red : .secondary)
-            }
-            
-            TextField("Give your project a catchy name", text: $titleText)
-                .font(.body)
-                .onChange(of: titleText) { _, newTitle in
-                    if newTitle.count > titleLimit {
-                        titleText = String(newTitle.prefix(titleLimit))
-                    }
-                }
-        }
-        .padding(16)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(step2ShowErrors && titleText.isEmpty
-                    ? Color.red.opacity(0.08)
-                    : Color(.secondarySystemGroupedBackground))
-        )
-
-    }
-    
-    private var descriptionCard: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack {
-                Text("Description")
-                    .font(.subheadline)
-                    .foregroundStyle(.secondary)
-                Spacer()
-                Text("\(descriptionText.count)/\(descriptionLimit)")
-                    .font(.caption)
-                    .foregroundColor(descriptionText.count == descriptionLimit ? .red : .secondary)
-            }
-            
-            ZStack(alignment: .topLeading) {
-                if descriptionText.isEmpty {
-                    Text("Explain what you made, the materials you reused, and the tools you needed.... Be as detailed as you want, so that your friends can get inspired and learn from your project!")
-                        .foregroundStyle(.secondary.opacity(0.5))
-                        .font(.body)
-                        .padding(.horizontal, 4)
-                        .padding(.vertical, 8)
-                        .allowsHitTesting(false)
-                }
-                TextEditor(text: $descriptionText)
-                    .scrollContentBackground(.hidden)
-                    .font(.body)
-                    .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .onChange(of: descriptionText) { _, newDescription in
-                        if newDescription.count > descriptionLimit {
-                            descriptionText = String(newDescription.prefix(descriptionLimit))
-                        }
-                    }
-            }
-        }
-        .padding(16)
-        .frame(maxHeight: .infinity)
-        .background(
-            RoundedRectangle(cornerRadius: 16)
-                .fill(step2ShowErrors && descriptionText.isEmpty
-                    ? Color.red.opacity(0.08)
-                    : Color(.secondarySystemGroupedBackground))
-        )
-    }
-    
     // MARK: - Step 3: Built Object, Materials, Tools
     private var step3View: some View {
-        Form {
-            ObjectBuiltSection(
-                builtObject: $builtObject,
-                showError: step3ShowErrors && builtObject.isEmpty
-            )
+        ZStack {
+            Color(uiColor: .systemGroupedBackground)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
             
-            MaterialsInputSection(
-                postType: .project,
-                materials: $reusedMaterials,
-                showError: step3ShowErrors && reusedMaterials.isEmpty
-            )
-            
-            ToolsInputSection(
-                tools: $usedTools,
-                showError: false
-            )
+            VStack(spacing: 12) {
+                builtObjectCard
+                
+                PostMaterialsCard(
+                    materials: $reusedMaterials,
+                    headerText: "Materials Used",
+                    placeholderText: "Add the materials you used in your project",
+                    showError: step3ShowErrors && reusedMaterials.isEmpty
+                )
+                
+                PostToolsCard(
+                    tools: $usedTools,
+                    headerText: "Tools Used",
+                    placeholderText: "Add the tools you used in your project",
+                    showError: false
+                )
+            }
+            .padding(.horizontal)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
         }
         .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
@@ -321,6 +270,33 @@ struct NewProjectView: View {
         }
         .dynamicIslandToast(isPresented: $step3ShowToast, value: .missingField)
         .task(id: step3ShowErrors) { await resetErrors(step: 3) }
+    }
+    
+    private var builtObjectCard: some View {
+        NavigationLink(destination: ObjectSearchView(builtObject: $builtObject)) {
+            HStack {
+                VStack(alignment: .leading, spacing: 4) {
+                    Text("What did you build?")
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    Text(builtObject.isEmpty ? "Select..." : builtObject)
+                        .font(.body)
+                        .foregroundColor(builtObject.isEmpty ? .secondary : .primary)
+                }
+                Spacer()
+                Image(systemName: "chevron.right")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(16)
+            .background(
+                RoundedRectangle(cornerRadius: 16)
+                    .fill(step3ShowErrors && builtObject.isEmpty
+                        ? Color.red.opacity(0.08)
+                        : Color(.secondarySystemGroupedBackground))
+            )
+        }
+        .buttonStyle(.plain)
     }
     
     // MARK: - Helpers
@@ -369,35 +345,6 @@ struct NewProjectView: View {
             } label: {
                 Label("Hide Keyboard", systemImage: "keyboard.chevron.compact.down")
             }
-        }
-    }
-}
-
-// MARK: - Object Built Section
-fileprivate struct ObjectBuiltSection: View {
-    @Binding var builtObject: String
-    var showError: Bool // Receives the validation state
-    
-    var body: some View {
-        Section {
-            NavigationLink(destination: ObjectSearchView(builtObject: $builtObject)) {
-                HStack {
-                    Text("What did you build?")
-                    Spacer()
-                    
-                    // Shows the selected object, or "Select..." if empty
-                    Text(builtObject.isEmpty ? "Select..." : builtObject)
-                        .foregroundStyle(builtObject.isEmpty ? .secondary : .primary)
-                }
-            }
-            // Red tint if there is an error
-            .listRowBackground(
-                Color(uiColor: .secondarySystemGroupedBackground)
-                    .overlay(Color.red.opacity(showError ? 0.15 : 0.0))
-                    .animation(.easeInOut(duration: 0.5), value: showError)
-            )
-        } footer: {
-            Text("This helps others find your project when they are looking to build a similar item.")
         }
     }
 }
