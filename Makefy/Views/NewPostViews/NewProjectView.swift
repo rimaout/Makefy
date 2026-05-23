@@ -156,20 +156,20 @@ struct NewProjectView: View {
     
     // MARK: - Step 2: Title & Description
     private var step2View: some View {
-        Form {
-            TitleInputSection(
-                postType: .project,
-                title: $titleText,
-                lenghtLimit: titleLimit,
-                showError: step2ShowErrors && titleText.isEmpty
-            )
+        ZStack {
+            Color(uiColor: .systemGroupedBackground)
+                .ignoresSafeArea()
+                .onTapGesture {
+                    UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
+                }
             
-            DescriptionInputSection(
-                postType: .project,
-                descriptionText: $descriptionText,
-                lenghtLimit: descriptionLimit,
-                showError: step2ShowErrors && descriptionText.isEmpty
-            )
+            VStack(spacing: 12) {
+                titleCard
+                descriptionCard
+            }
+            .padding(.horizontal)
+            .padding(.top, 8)
+            .padding(.bottom, 8)
         }
         .navigationTitle("New Project")
         .navigationBarTitleDisplayMode(.inline)
@@ -189,10 +189,81 @@ struct NewProjectView: View {
                 .fontWeight(.bold)
                 .opacity((!titleText.isEmpty && !descriptionText.isEmpty) ? 1.0 : 0.5)
             }
-            keyboardDismissToolbar()
         }
         .dynamicIslandToast(isPresented: $step2ShowToast, value: .missingField)
         .task(id: step2ShowErrors) { await resetErrors(step: 2) }
+    }
+    
+    private var titleCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Title")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("\(titleText.count)/\(titleLimit)")
+                    .font(.caption)
+                    .foregroundColor(titleText.count == titleLimit ? .red : .secondary)
+            }
+            
+            TextField("Give your project a catchy name", text: $titleText)
+                .font(.body)
+                .onChange(of: titleText) { _, newTitle in
+                    if newTitle.count > titleLimit {
+                        titleText = String(newTitle.prefix(titleLimit))
+                    }
+                }
+        }
+        .padding(16)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(step2ShowErrors && titleText.isEmpty
+                    ? Color.red.opacity(0.08)
+                    : Color(.secondarySystemGroupedBackground))
+        )
+
+    }
+    
+    private var descriptionCard: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Description")
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                Spacer()
+                Text("\(descriptionText.count)/\(descriptionLimit)")
+                    .font(.caption)
+                    .foregroundColor(descriptionText.count == descriptionLimit ? .red : .secondary)
+            }
+            
+            ZStack(alignment: .topLeading) {
+                if descriptionText.isEmpty {
+                    Text("Explain what you made, the materials you reused, and the tools you needed.... Be as detailed as you want, so that your friends can get inspired and learn from your project!")
+                        .foregroundStyle(.secondary.opacity(0.5))
+                        .font(.body)
+                        .padding(.horizontal, 4)
+                        .padding(.vertical, 8)
+                        .allowsHitTesting(false)
+                }
+                TextEditor(text: $descriptionText)
+                    .scrollContentBackground(.hidden)
+                    .font(.body)
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                    .onChange(of: descriptionText) { _, newDescription in
+                        if newDescription.count > descriptionLimit {
+                            descriptionText = String(newDescription.prefix(descriptionLimit))
+                        }
+                    }
+            }
+        }
+        .padding(16)
+        .frame(maxHeight: .infinity)
+        .background(
+            RoundedRectangle(cornerRadius: 16)
+                .fill(step2ShowErrors && descriptionText.isEmpty
+                    ? Color.red.opacity(0.08)
+                    : Color(.secondarySystemGroupedBackground))
+        )
     }
     
     // MARK: - Step 3: Built Object, Materials, Tools
