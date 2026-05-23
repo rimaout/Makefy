@@ -350,10 +350,18 @@ struct CoverPhotoSelectorSection: View {
     }
     
     // MARK: Image Rendering
+    @ViewBuilder
     private func imageContent(_ index: Int) -> some View {
-        selectedImages[index]
-            .resizable()
-            .scaledToFill()
+        if index < selectedImages.count {
+            selectedImages[index]
+                .resizable()
+                .scaledToFill()
+        } else {
+            Color(uiColor: .secondarySystemGroupedBackground)
+                .overlay {
+                    ProgressView()
+                }
+        }
     }
     
     // MARK: - Badges
