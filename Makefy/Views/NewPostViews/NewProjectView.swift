@@ -101,6 +101,7 @@ struct NewProjectView: View {
                 }
             
             CoverPhotoSelectorSection(
+                postType: .project,
                 selectedPhotoItems: $selectedPhotoItems,
                 selectedImages: $selectedImages,
                 selectedUIImages: $selectedUIImages,

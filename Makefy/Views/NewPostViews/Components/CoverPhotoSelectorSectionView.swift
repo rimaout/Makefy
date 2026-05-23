@@ -2,6 +2,7 @@ import SwiftUI
 import PhotosUI
 
 struct CoverPhotoSelectorSection: View {
+    var postType: PostType
     @Binding var selectedPhotoItems: [PhotosPickerItem]
     @Binding var selectedImages: [Image]
     @Binding var selectedUIImages: [UIImage]
@@ -157,7 +158,9 @@ struct CoverPhotoSelectorSection: View {
     
     // MARK: - Photo Tips
     private var tipsCardView: some View {
-        VStack(alignment: .leading, spacing: 0) {
+        let isProject = postType == .project
+        
+        return VStack(alignment: .leading, spacing: 0) {
             Text("TIPS")
                 .font(.subheadline)
                 .fontWeight(.semibold)
@@ -169,14 +172,18 @@ struct CoverPhotoSelectorSection: View {
                 icon: "rectangle.portrait.on.rectangle.portrait",
                 color: Color.accentColor,
                 title: "Cover image",
-                description: "Your first selected photo becomes the project cover."
+                description: isProject
+                    ? "Your first photo is your cover — show the final result."
+                    : "Your first photo is your cover — show the object to reuse."
             )
             
             tipRow(
-                icon: "photo.stack",
+                icon: isProject ? "wrench.and.screwdriver.fill" : "camera.macro",
                 color: Color.orange,
-                title: "Up to 5 photos",
-                description: "Select multiple images from your library at once."
+                title: isProject ? "Show your process" : "Capture every detail",
+                description: isProject
+                    ? "Add before, during & after shots of your creation."
+                    : "Add close-ups of the material."
             )
             
             tipRow(
@@ -221,6 +228,8 @@ struct CoverPhotoSelectorSection: View {
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
+            
+            Spacer(minLength: 0)
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)

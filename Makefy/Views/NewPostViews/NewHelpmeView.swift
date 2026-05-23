@@ -92,6 +92,7 @@ struct NewHelpmeView: View {
                 }
             
             CoverPhotoSelectorSection(
+                postType: .helpme,
                 selectedPhotoItems: $selectedPhotoItems,
                 selectedImages: $selectedImages,
                 selectedUIImages: $selectedUIImages,
