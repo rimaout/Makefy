@@ -248,28 +248,31 @@ struct NewProjectView: View {
             .padding(.horizontal)
             .padding(.top, 8)
             
-            VStack {
-                Spacer()
-                PostTipsCard(tips: [
-                    PostTipItem(
-                        icon: "magnifyingglass",
-                        color: Color.accentColor,
-                        title: "Built object",
-                        description: "Pick the right category to help others find your project."
-                    ),
-                    PostTipItem(
-                        icon: "arrow.3.trianglepath",
-                        color: Color.orange,
-                        title: "Materials reused",
-                        description: "List all the reused materials so others know what you used."
-                    ),
-                    PostTipItem(
-                        icon: "wrench.and.screwdriver.fill",
-                        color: Color.purple,
-                        title: "Tools needed",
-                        description: "Share which tools were needed — optional but helpful."
-                    )
-                ])
+            if !isKeyboardVisible {
+                VStack {
+                    Spacer()
+                    PostTipsCard(tips: [
+                        PostTipItem(
+                            icon: "magnifyingglass",
+                            color: Color.accentColor,
+                            title: "Built object",
+                            description: "Pick the right category to help others find your project."
+                        ),
+                        PostTipItem(
+                            icon: "arrow.3.trianglepath",
+                            color: Color.orange,
+                            title: "Materials reused",
+                            description: "List all the reused materials so others know what you used."
+                        ),
+                        PostTipItem(
+                            icon: "wrench.and.screwdriver.fill",
+                            color: Color.purple,
+                            title: "Tools needed",
+                            description: "Share which tools were needed — optional but helpful."
+                        )
+                    ])
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
             }
         }
         .navigationTitle("New Project")
