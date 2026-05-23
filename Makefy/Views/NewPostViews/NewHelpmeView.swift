@@ -22,9 +22,15 @@ struct NewHelpmeView: View {
     
     @State private var step1ShowToast: Bool = false
     @State private var step1ShowErrors: Bool = false
+    @State private var step1ErrorCounter: Int = 0
     
     @State private var step2ShowToast: Bool = false
     @State private var step2ShowErrors: Bool = false
+    @State private var step2ErrorCounter: Int = 0
+    @State private var step2ShowWarningToast: Bool = false
+    @State private var step2WarningCounter: Int = 0
+    @State private var step2MaterialsWarning: Bool = false
+    @State private var materialsHasPendingText: Bool = false
     
     // MARK: - Form State
     @State private var titleText: String = ""
@@ -143,7 +149,7 @@ struct NewHelpmeView: View {
             Text("If you leave now, everything you entered so far will be lost.")
         }
         .dynamicIslandToast(isPresented: $step1ShowToast, value: .missingField)
-        .task(id: step1ShowErrors) { await resetErrors(step: 1) }
+        .task(id: step1ErrorCounter) { await resetErrors(step: 1) }
     }
     
     // MARK: - Step 2: Details
@@ -166,7 +172,9 @@ struct NewHelpmeView: View {
                     materials: $reusedMaterials,
                     headerText: "Items to Reuse",
                     placeholderText: "Add the items you would like to reuse",
-                    showError: step2ShowErrors && reusedMaterials.isEmpty
+                    showError: step2ShowErrors && reusedMaterials.isEmpty,
+                    showWarning: step2MaterialsWarning,
+                    hasPendingText: $materialsHasPendingText
                 )
                 PostDescriptionCard(
                     descriptionText: $descriptionText,
@@ -187,8 +195,11 @@ struct NewHelpmeView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Button("Post") {
-                    let isValid = !titleText.isEmpty && !descriptionText.isEmpty && !reusedMaterials.isEmpty
-                    if isValid {
+                    if materialsHasPendingText {
+                        triggerWarning()
+                    } else {
+                        let isValid = !titleText.isEmpty && !descriptionText.isEmpty && !reusedMaterials.isEmpty
+                        if isValid {
                         let generator = UIImpactFeedbackGenerator(style: .heavy)
                         generator.impactOccurred()
                         
@@ -205,13 +216,16 @@ struct NewHelpmeView: View {
                     } else {
                         triggerError(step: 2)
                     }
+                    }
                 }
                 .fontWeight(.bold)
                 .opacity((!titleText.isEmpty && !descriptionText.isEmpty && !reusedMaterials.isEmpty) ? 1.0 : 0.5)
             }
         }
         .dynamicIslandToast(isPresented: $step2ShowToast, value: .missingField)
-        .task(id: step2ShowErrors) { await resetErrors(step: 2) }
+        .task(id: step2ErrorCounter) { await resetErrors(step: 2) }
+        .dynamicIslandToast(isPresented: $step2ShowWarningToast, value: .pendingItem)
+        .task(id: step2WarningCounter) { await resetWarnings() }
     }
     
     // MARK: - Helpers
@@ -223,27 +237,44 @@ struct NewHelpmeView: View {
             if step == 1 {
                 step1ShowErrors = true
                 step1ShowToast = true
+                step1ErrorCounter += 1
             } else if step == 2 {
                 step2ShowErrors = true
                 step2ShowToast = true
+                step2ErrorCounter += 1
             }
         }
     }
     
-    private func resetErrors(step: Int) async {
-        let showed: Bool
-        switch step {
-        case 1: showed = step1ShowErrors
-        case 2: showed = step2ShowErrors
-        default: return
-        }
+    private func triggerWarning() {
+        let generator = UIImpactFeedbackGenerator(style: .light)
+        generator.impactOccurred()
         
-        if showed {
-            try? await Task.sleep(nanoseconds: 3_000_000_000)
-            await MainActor.run {
-                if step == 1 { step1ShowErrors = false }
-                if step == 2 { step2ShowErrors = false }
+        withAnimation(.easeIn(duration: 0.2)) {
+            step2MaterialsWarning = true
+            step2ShowWarningToast = true
+            step2WarningCounter += 1
+        }
+    }
+    
+    private func resetErrors(step: Int) async {
+        let captured: Int = step == 1 ? step1ErrorCounter : step2ErrorCounter
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        await MainActor.run {
+            switch step {
+            case 1: if captured == step1ErrorCounter { step1ShowErrors = false }
+            case 2: if captured == step2ErrorCounter { step2ShowErrors = false }
+            default: break
             }
+        }
+    }
+    
+    private func resetWarnings() async {
+        let captured = step2WarningCounter
+        try? await Task.sleep(nanoseconds: 3_000_000_000)
+        await MainActor.run {
+            guard captured == step2WarningCounter else { return }
+            step2MaterialsWarning = false
         }
     }
     

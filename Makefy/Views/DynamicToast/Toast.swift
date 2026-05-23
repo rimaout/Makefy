@@ -56,4 +56,14 @@ struct Toast {
             message: "Fields highlighted in red cannot be empty."
         )
     }
+    
+    static var pendingItem: Toast {
+        Toast(
+            symbol: "exclamationmark.bubble.fill",
+            symbolFont: .system(size: 35),
+            symbolForegroundStyle: (.white, .orange),
+            title: "Pending Item!",
+            message: "You have a typed item that hasn't been added yet."
+        )
+    }
 }

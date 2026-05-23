@@ -92,6 +92,8 @@ struct PostMaterialsCard: View {
     var headerText: String
     var placeholderText: String
     var showError: Bool
+    var showWarning: Bool = false
+    @Binding var hasPendingText: Bool
 
     @State private var newMaterial: String = ""
 
@@ -105,6 +107,9 @@ struct PostMaterialsCard: View {
                 TextField(placeholderText, text: $newMaterial)
                     .font(.body)
                     .onSubmit { addMaterial() }
+                    .onChange(of: newMaterial) { _, newValue in
+                        hasPendingText = !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    }
 
                 Button {
                     addMaterial()
@@ -146,7 +151,11 @@ struct PostMaterialsCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(showError ? Color.red.opacity(0.08) : Color(.secondarySystemGroupedBackground))
+                .fill(
+                    showWarning && hasPendingText ? Color.orange.opacity(0.08) :
+                    showError ? Color.red.opacity(0.08) :
+                    Color(.secondarySystemGroupedBackground)
+                )
         )
     }
 
@@ -168,6 +177,8 @@ struct PostToolsCard: View {
     var headerText: String
     var placeholderText: String
     var showError: Bool
+    var showWarning: Bool = false
+    @Binding var hasPendingText: Bool
 
     @State private var newTool: String = ""
 
@@ -181,6 +192,9 @@ struct PostToolsCard: View {
                 TextField(placeholderText, text: $newTool)
                     .font(.body)
                     .onSubmit { addTool() }
+                    .onChange(of: newTool) { _, newValue in
+                        hasPendingText = !newValue.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+                    }
 
                 Button {
                     addTool()
@@ -222,7 +236,11 @@ struct PostToolsCard: View {
         .padding(16)
         .background(
             RoundedRectangle(cornerRadius: 16)
-                .fill(showError ? Color.red.opacity(0.08) : Color(.secondarySystemGroupedBackground))
+                .fill(
+                    showWarning && hasPendingText ? Color.orange.opacity(0.08) :
+                    showError ? Color.red.opacity(0.08) :
+                    Color(.secondarySystemGroupedBackground)
+                )
         )
     }
 
