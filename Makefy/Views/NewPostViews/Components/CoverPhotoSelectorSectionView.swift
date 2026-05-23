@@ -75,7 +75,7 @@ struct CoverPhotoSelectorSection: View {
                     //MARK: GLOW EFFECT
                     Circle()
                         .fill(showError ? Color.red.opacity(0.22) : Color.accentColor.opacity(0.20))
-                        .frame(width: 160, height: 140)
+                        .frame(width: 200, height: 180)
                         .blur(radius: 42)
                         .scaleEffect(isGlowing ? 1.5 : 0.85)
                         .opacity(isGlowing ? 1.0 : 0.5)
@@ -84,7 +84,7 @@ struct CoverPhotoSelectorSection: View {
                     
                     Circle()
                         .fill(showError ? Color.red.opacity(0.16) : Color.teal.opacity(0.20))
-                        .frame(width: 130, height: 120)
+                        .frame(width: 165, height: 150)
                         .blur(radius: 36)
                         .scaleEffect(isGlowing ? 0.88 : 1.6)
                         .opacity(isGlowing ? 1.0 : 0.4)
@@ -93,9 +93,9 @@ struct CoverPhotoSelectorSection: View {
                     
                     //MARK: ADD PHOTOS BUTTON
                     PhotosPicker(selection: $selectedPhotoItems, maxSelectionCount: 5, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared()) {
-                        RoundedRectangle(cornerRadius: 24)
+                        RoundedRectangle(cornerRadius: 31)
                             .fill(showError ? Color.red.opacity(0.10) : Color(uiColor: .secondarySystemGroupedBackground))
-                            .frame(width: 180, height: 180)
+                            .frame(width: 230, height: 230)
                             .overlay {
                                 VStack(spacing: 12) {
                                     Image(systemName: "photo.on.rectangle.angled")
