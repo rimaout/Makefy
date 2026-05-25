@@ -9,12 +9,12 @@ struct ToolbarNewPostMenu: ToolbarContent {
                 Button(action: {
                     activeAction = .project
                 }) {
-                    Label("Post a new Project", systemImage: "hammer")
+                    Label("Post a new Project", systemImage: "hammer.fill")
                 }
                 Button(action: {
                     activeAction = .helpme
                 }) {
-                    Label("Post a Helpme", systemImage: "person.fill.questionmark")
+                    Label("Post a Helpme", systemImage: "questionmark.bubble.fill")
                 }
             } label: {
                 Image(systemName: "plus")

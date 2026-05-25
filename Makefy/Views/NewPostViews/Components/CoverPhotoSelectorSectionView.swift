@@ -162,7 +162,7 @@ struct CoverPhotoSelectorSection: View {
         return [
             PostTipItem(
                 icon: "rectangle.portrait.on.rectangle.portrait",
-                color: Color.accentColor,
+                color: Color.blue,
                 title: "Cover image",
                 description: isProject
                     ? "Your first photo is your cover — show the final result."
@@ -170,14 +170,14 @@ struct CoverPhotoSelectorSection: View {
             ),
             PostTipItem(
                 icon: isProject ? "wrench.and.screwdriver.fill" : "camera.macro",
-                color: Color.orange,
+                color: Color.green,
                 title: isProject ? "Show your process" : "Capture every detail",
                 description: isProject
                     ? "Add before, during & after shots of your creation."
                     : "Add close-ups of the material."
             ),
             PostTipItem(
-                icon: "arrow.triangle.2.circlepath",
+                icon: "arrow.3.trianglepath",
                 color: Color.purple,
                 title: "Reorder and delete",
                 description: "Long press any photo in the grid to enter edit mode."

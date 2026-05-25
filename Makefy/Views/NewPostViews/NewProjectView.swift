@@ -254,13 +254,13 @@ struct NewProjectView: View {
                     PostTipsCard(tips: [
                         PostTipItem(
                             icon: "magnifyingglass",
-                            color: Color.accentColor,
+                            color: Color.blue,
                             title: "Built object",
                             description: "Pick the right category to help others find your project."
                         ),
                         PostTipItem(
                             icon: "arrow.3.trianglepath",
-                            color: Color.orange,
+                            color: Color.green,
                             title: "Materials reused",
                             description: "List all the reused materials so others know what you used."
                         ),

@@ -53,7 +53,7 @@ private struct SearchEmptyView: View {
             Label {
                 Text("Search Reuse")
             } icon: {
-                Image(systemName: "arrow.triangle.2.circlepath")
+                Image(systemName: "arrow.3.trianglepath")
                     .resizable()
                     .aspectRatio(contentMode: .fit)
                     .frame(width: 50, height: 50)

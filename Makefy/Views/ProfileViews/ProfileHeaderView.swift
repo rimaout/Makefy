@@ -33,8 +33,8 @@ struct ProfileHeaderView: View {
             }
 
             HStack(spacing: 10) {
-                statItem(title: "Projects", value: projectCount, systemImage: "hammer.fill", color: .accentColor)
-                statItem(title: "Helpmes", value: helpmeCount, systemImage: "arrow.triangle.2.circlepath", color: .teal)
+                statItem(title: "Projects", value: projectCount, systemImage: "hammer.fill", color: .blue)
+                statItem(title: "Helpmes", value: helpmeCount, systemImage: "questionmark.bubble.fill", color: .green)
                 statItem(title: "Friends", value: user.friends.count, systemImage: "person.2.fill", color: .purple)
             }
         }

@@ -40,8 +40,8 @@ struct ProfileScreen: View {
                             .padding(15)
                     },
                     labels: {
-                        PageLabel(title: "Projects", symbolImage: "hammer")
-                        PageLabel(title: "Helpmes",  symbolImage: "arrow.triangle.2.circlepath")
+                        PageLabel(title: "Projects", symbolImage: "hammer.fill")
+                        PageLabel(title: "Helpmes",  symbolImage: "questionmark.bubble.fill")
                     },
                     pages: {
                         // Projects List

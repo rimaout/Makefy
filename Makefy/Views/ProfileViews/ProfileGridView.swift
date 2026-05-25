@@ -26,7 +26,7 @@ struct ProfileGridView: View {
 
             case .helpmes:
                 ProfileEmptyStateView(
-                    icon: "arrow.3.trianglepath",
+                    icon: "questionmark.bubble",
                     title: "No Help Requests Yet",
                     description: "Your help requests will appear here."
                 )
