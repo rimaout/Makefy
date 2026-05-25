@@ -93,6 +93,8 @@ fileprivate struct ProjectGridCell: View {
     
         }
         .containerShape(.rect(cornerRadius: cardRadius, style: .continuous))
+        .clipped()
+        .contentShape(.rect(cornerRadius: cardRadius, style: .continuous))
     }
 }
 fileprivate struct PressableProjectGridCell: View {
