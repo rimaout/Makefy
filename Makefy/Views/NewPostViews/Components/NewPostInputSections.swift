@@ -280,9 +280,9 @@ struct PostTipsCard: View {
                 let tip = tips[index]
                 tipRow(icon: tip.icon, color: tip.color, title: tip.title, description: tip.description)
             }
-            .padding(.bottom, 22)
         }
         .padding(.horizontal, 8)
+        .padding(.bottom, 20)
         .frame(maxWidth: .infinity)
         .background(Color(uiColor: .secondarySystemGroupedBackground))
         .mask {

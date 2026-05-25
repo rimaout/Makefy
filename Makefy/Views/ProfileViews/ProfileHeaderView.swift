@@ -31,14 +31,16 @@ struct ProfileHeaderView: View {
 
                 Spacer(minLength: 0)
             }
+            .padding(.bottom, 10)
 
             HStack(spacing: 10) {
                 statItem(title: "Projects", value: projectCount, systemImage: "hammer.fill", color: .blue)
                 statItem(title: "Helpmes", value: helpmeCount, systemImage: "questionmark.bubble.fill", color: .green)
                 statItem(title: "Friends", value: user.friends.count, systemImage: "person.2.fill", color: .purple)
             }
+            .padding(.bottom, 10)
         }
-        .padding(20)
+        .padding(.horizontal, 14)
         .frame(maxWidth: .infinity, alignment: .topLeading)
     }
 
@@ -46,12 +48,12 @@ struct ProfileHeaderView: View {
         VStack(spacing: 8) {
             HStack(spacing: 6) {
                 Image(systemName: systemImage)
-                    .font(.system(size: 14, weight: .medium))
+                    .font(.system(size: 18, weight: .medium))
                     .foregroundStyle(color)
-                    .frame(width: 22, height: 22)
+                    .frame(width: 28, height: 29)
                     .padding(5)
                     .background(color.opacity(0.12))
-                    .clipShape(RoundedRectangle(cornerRadius: 7))
+                    .clipShape(RoundedRectangle(cornerRadius: 7, style: .continuous))
 
                 Text("\(value)")
                     .font(.title3.bold())
