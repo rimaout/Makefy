@@ -6,31 +6,26 @@ struct ProfileHeaderView: View {
     let helpmeCount: Int
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 18) {
-            HStack(alignment: .top, spacing: 16) {
-                Image(user.imageName)
-                    .resizable()
-                    .aspectRatio(contentMode: .fill)
-                    .frame(width: 86, height: 86)
-                    .clipShape(Circle())
-                    .overlay(Circle().stroke(Color.gray.opacity(0.28), lineWidth: 1))
-                    .shadow(color: .black.opacity(0.08), radius: 14, x: 0, y: 6)
+        VStack(alignment: .leading, spacing: 14) {
+            HStack(alignment: .top, spacing: 12) {
+                ProfileAvatarView(imageName: user.imageName)
 
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(user.name)
-                        .font(.title2.bold())
-                        .foregroundStyle(.primary)
-                        .lineLimit(2)
-
-                    Text("@\(user.username)")
-                        .font(.headline)
-                        .foregroundStyle(.secondary)
+                VStack(alignment: .leading, spacing: 4) {
+                    HStack(spacing: 4) {
+                        Text(user.name)
+                            .font(.title2.bold())
+                            .foregroundStyle(.primary)
+                        Text("@\(user.username)")
+                            .font(.headline)
+                            .foregroundStyle(.secondary)
+                    }
+                    .lineLimit(2)
 
                     Text(user.description)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .lineSpacing(3)
-                        .lineLimit(3)
+                        .lineLimit(5)
                         .fixedSize(horizontal: false, vertical: true)
                 }
 
@@ -38,75 +33,63 @@ struct ProfileHeaderView: View {
             }
 
             HStack(spacing: 10) {
-                ProfileStatCard(
-                    title: "Projects",
-                    value: projectCount,
-                    systemImage: "hammer.fill"
-                )
-
-                ProfileStatCard(
-                    title: "Helpmes",
-                    value: helpmeCount,
-                    systemImage: "arrow.triangle.2.circlepath"
-                )
-
-                ProfileStatCard(
-                    title: "Friends",
-                    value: user.friends.count,
-                    systemImage: "person.2.fill"
-                )
+                statItem(title: "Projects", value: projectCount, systemImage: "hammer.fill", color: .accentColor)
+                statItem(title: "Helpmes", value: helpmeCount, systemImage: "arrow.triangle.2.circlepath", color: .teal)
+                statItem(title: "Friends", value: user.friends.count, systemImage: "person.2.fill", color: .purple)
             }
         }
         .padding(20)
-        .frame(maxWidth: .infinity, minHeight: 250, alignment: .topLeading)
-        .background {
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .fill(
-                    LinearGradient(
-                        colors: [
-                            Color(red: 1.0, green: 0.96, blue: 0.79),
-                            Color(red: 1.0, green: 0.88, blue: 0.55)
-                        ],
-                        startPoint: .topLeading,
-                        endPoint: .bottomTrailing
-                    )
-                )
-        }
-        .overlay {
-            RoundedRectangle(cornerRadius: 30, style: .continuous)
-                .stroke(Color.white.opacity(0.35), lineWidth: 1)
-        }
-        .shadow(color: .black.opacity(0.1), radius: 18, x: 0, y: 8)
+        .frame(maxWidth: .infinity, alignment: .topLeading)
     }
-}
 
-private struct ProfileStatCard: View {
-    let title: String
-    let value: Int
-    let systemImage: String
+    private func statItem(title: String, value: Int, systemImage: String, color: Color) -> some View {
+        VStack(spacing: 8) {
+            HStack(spacing: 6) {
+                Image(systemName: systemImage)
+                    .font(.system(size: 14, weight: .medium))
+                    .foregroundStyle(color)
+                    .frame(width: 22, height: 22)
+                    .padding(5)
+                    .background(color.opacity(0.12))
+                    .clipShape(RoundedRectangle(cornerRadius: 7))
 
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            Image(systemName: systemImage)
-                .font(.headline)
-                .foregroundStyle(.primary)
-
-            Text("\(value)")
-                .font(.title3.bold())
-                .foregroundStyle(.primary)
-
+                Text("\(value)")
+                    .font(.title3.bold())
+                    .foregroundStyle(.primary)
+            }
             Text(title)
                 .font(.caption)
                 .foregroundStyle(.secondary)
                 .lineLimit(1)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14)
-        .padding(.vertical, 12)
-        .background(.white.opacity(0.55), in: RoundedRectangle(cornerRadius: 22, style: .continuous))
-        .overlay {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
-                .stroke(Color.white.opacity(0.4), lineWidth: 1)
+        .frame(maxWidth: .infinity)
+    }
+}
+
+private struct ProfileAvatarView: View {
+    let imageName: String
+    var size: CGFloat = 86
+
+    var body: some View {
+        ZStack {
+            Circle()
+                .fill(Color.accentColor.opacity(0.18))
+                .frame(width: size * 1.16, height: size * 1.16)
+                .blur(radius: size * 0.28)
+                .offset(x: -6, y: -2)
+
+            Circle()
+                .fill(Color.teal.opacity(0.18))
+                .frame(width: size, height: size)
+                .blur(radius: size * 0.23)
+                .offset(x: 8, y: 4)
+
+            Image(imageName)
+                .resizable()
+                .aspectRatio(contentMode: .fill)
+                .frame(width: size, height: size)
+                .clipShape(Circle())
+                .overlay(Circle().stroke(Color.primary.opacity(0.12), lineWidth: 1))
         }
     }
 }

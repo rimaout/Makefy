@@ -7,7 +7,7 @@ struct UsersMockData {
                                  name: "Mauman",
                                  username: "maum",
                                  imageName: "link_pfp",
-                                 description: "todo",
+                                 description: "When you don't create things, you become defined by your tastes rather than ability. Your tastes only narrow and exclude people. So create.", //cit: Why The Lucky Stiff
                                  friends: [
                                     UsersMockData.brolore,
                                     UsersMockData.crostata,
