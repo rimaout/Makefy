@@ -223,7 +223,7 @@ struct ProjectMockData {
             description: "Salve, volevo condividere con voi un piccolo progetto su cui ho speso la mia mattinata. Da piccolo giocavo un sacco a domino e ora ho diversi set che non uso, per questo mi sono impegnato a trovare delle idee per riutilizzarli. Questa mattina ho preso un vecchio sottobicchiere in legno e sopra ci ho incollato con l'attack le tessere di domino. Ora ho un sottobicchiere bello e resistente.",
             reuseList: ["Tessere Domino", "Legno"],
             toolList: [ "Colla Attack" ],
-            age_in_minutes: 7200, // 5 Giorni fa
+            age_in_minutes: 20, 
             comments: [
                 CommentModel(
                    autor: UsersMockData.chiaredaze,
@@ -249,7 +249,7 @@ struct ProjectMockData {
             description: "Ciaoo, vi mostro un piccolo progettino che ho fatto. Onestamente non c'è molto da dire ho preso le linguette di alcune lattine e le ho trasformate in degli orecchini alternativi. Per quanto riguarda il \"gancio\" (non so qual è il nome ufficiale) l'ho comprato ad un negozio di merceria (gli stessi che vendono le cose per cucire).",
             reuseList: [ "Lattina", "Gancio Orecchino"],
             toolList: [ ],
-            age_in_minutes: 40,
+            age_in_minutes: 10,
             comments: [
                 CommentModel(
                    autor: UsersMockData.chiaredaze,
@@ -301,7 +301,7 @@ struct ProjectMockData {
             description: "Chi l'ha detto che una serata finisce quando la bottiglia è vuota? 🥂 Ho trasformato le mie bottiglie preferite (Bombay per il blu, Kraken per il design vintage) in lampade d'atmosfera. \n\nIl trucco è usare delle 'fairy lights' a batteria o USB con il filo di rame. Le ho inserite dal collo della bottiglia aiutandomi con uno stecchino lungo per distribuirle bene. Se volete un lavoro da professionisti, potete forare il retro della bottiglia con una punta diamantata per nascondere il pacco batteria, ma anche così fanno un figurone sul mobile bar!",
             reuseList: ["Bottiglie di vetro vuote", "Fili di luci LED (Fairy Lights)"],
             toolList: ["Trapano con punta per vetro (opzionale)", "Pazienza"],
-            age_in_minutes: 6,
+            age_in_minutes: 2000,
             comments: [
                 CommentModel(
                     autor: UsersMockData.brolore,
@@ -379,7 +379,7 @@ struct ProjectMockData {
             description: "Non buttate le lattine ci si possono fare un sacco di cose, io ci ho fatto un porta penne / porta pennelli, è estremamente semplice prendi una lattina e mettici dentro delle penne.\nLo so sono un genio.",
             reuseList: [ "Lattina" ],
             toolList: [ ],
-            age_in_minutes: 4,
+            age_in_minutes: 25,
             comments: [
                 CommentModel(
                    autor: UsersMockData.chiaredaze,
@@ -405,7 +405,7 @@ struct ProjectMockData {
             description: "L'altro giorno ho visto un utente che aveva creato un porta penne partendo da una lattina, ho deciso di fare la mia versione semplificando un pochino il processo. Nel mio progetto basta prendere una lattina di alluminio e pitturarla con della pittura acrilica, nel mio caso ho scelto un bellissimo turchese. Spero vi piaccia.",
             reuseList: [ "Lattina", "Pittura acrilica" ],
             toolList: [ "Colla a caldo", "Pennelli" ],
-            age_in_minutes: 2000,
+            age_in_minutes: 1,
             comments: [
                 CommentModel(
                    autor: UsersMockData.chiaredaze,
@@ -505,11 +505,11 @@ struct ProjectMockData {
             builtObject: "Contenitore Spaghetti",
             imagesNames: ["1_spaghetti_tube", "2_spaghetti_tube"],
             isHelp: false,
-            likeCount: 1450,
+            likeCount: 148,
             description: "Come tutti sono un amante delle Pringles e settimana scorsa mentre ne stavo mangiando giusto un paio mi è venuto in mente come riutilizzare il resistente tubo che le contiene: crearci un contenitore per gli spaghetti.\n\nCi ho messo veramente poco a crearlo, ho preso il tubo e ci ho messo dentro gli spaghetti e in un attimo ho reso la credenza 10 volte più ordinata.\n\nPoi visto che mi piace disegnare e mi sentivo particolarmente ispirato ho deciso di abbellirlo dandogli una mano di bianco e poi ci ho disegnato sopra.\n\nSe vi piacciono le pringles e gli spaghetti questo è un must have.",
             reuseList: [ "Tubo Pringles" ],
             toolList: [ "Pennelli", "Pittura" ],
-            age_in_minutes: 14,
+            age_in_minutes: 5,
             comments: [
                 CommentModel(
                     autor: UsersMockData.rima,
@@ -535,7 +535,7 @@ struct ProjectMockData {
             description: "Anche a voi capita di avere la credenza piena di tazze? Se la risposta è sì ho una soluzione per voi: trasformatela in un porta spazzolini. Il processo di trasformazione è altamente avanzato, ma se seguirete attentamente i passaggi che sto per darvi sono sicuro che ci riuscirete anche voi.\n\nPassaggi:\n 1) Metti una tazza in bagno\n2) Metti gli spazzolini nella tazza\n3) Fine.\n\nSeguitemi per altre idee geniali!",
             reuseList: [ "Tazza", "Spazzolini" ],
             toolList: [ ],
-            age_in_minutes: 15,
+            age_in_minutes: 50,
             comments: [
                 CommentModel(
                     autor: UsersMockData.alem,
